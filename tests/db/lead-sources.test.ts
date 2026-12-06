@@ -45,7 +45,7 @@ describe("lead sources (GHL inbound)", () => {
     expect(att).toMatchObject({ channel: "facebook", utm_source: "fb", utm_campaign: "dic", source_system: "ghl" });
 
     // same GHL id with new tag → update, no new deal
-    const r2 = await ingest({ contact_id: "ghl-1", email: "other@x.co", tags: ["agendó"] });
+    const r2 = await ingest({ contact_id: "ghl-1", tags: ["agendó"] });
     expect(r2).toMatchObject({ result: "updated", contact_id: r.contact_id });
     // same phone, no id → matched
     const r3 = await ingest({ contact: { name: "Ana R", phone: "+573001234567" } });

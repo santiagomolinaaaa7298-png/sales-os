@@ -125,3 +125,4 @@
 - Migration `20261216000001_lead_sources.sql`: `lead_sources` (token SHA-256 in `private.lead_source_tokens`, shown once), `lead_source_links` (external id → contact), `inbound_leads` log; RPCs `create_lead_source`, `set_lead_source_status`, `delete_lead_source`, anon `ingest_lead(token, payload)` (GHL flat/nested fields, customData, attributionSource; match by GHL id → email → phone; enrich instead of duplicate; 1,000/hour per source).
 - `POST /api/inbound/leads/<token>` (JSON or form-encoded, 64 KB cap). Integrations page: "Lead sources (inbound)" card with one-time URL, enable/disable/delete, recent received log.
 - Tests 82/82 (new `lead-sources.test.ts`). typecheck/lint/build pass. Live E2E after the SQL is applied.
+- Live E2E found that an update carrying only the GHL id (no email/phone) was rejected → fix `20261216000002_lead_sources_fix.sql` (reject only unmatched leads without email/phone); test updated.
