@@ -89,3 +89,6 @@
 ## 2026-12-12 — Phase 5a: outbox delivery, integrations, automations
 - Migration `20261212000001_integrations.sql` (enables pg_net/pg_cron, schedules `salesos-dispatch`). Tables integrations, automation_rules, deliveries; private.integration_secrets. RPCs create_integration, set_integration_status, delete_integration, test_integration, save_automation_rule, delete_automation_rule, retry_delivery.
 - UI: /integrations, /automations (modules now live). Tests 64/64 (3 new, pg_net shim in supabase_shim.sql).
+
+## 2026-12-12 — Phase 5a live
+- SQL applied (RLS also enabled on private.integration_secrets); Vercel READY. Live E2E 11/11: URL validation, RBAC, secret table unreadable, rule fan-out, pg_cron+pg_net delivered real requests (HTTP 200 → sent; HTTP 500 → pending retry with error recorded).
