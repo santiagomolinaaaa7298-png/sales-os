@@ -1,0 +1,18 @@
+# Development Log
+
+## 2026-12-06 — Phase 1 Foundation
+**Repo state at start:** empty directory, no git history.
+**Done**
+- Scaffolded Next.js 15 / TS strict / Tailwind v4 / ESLint; deps: @supabase/ssr, supabase-js, zod, cmdk, sonner, next-themes, lucide, radix.
+- Migration `20261206000001_foundation.sql`: profiles, roles/permissions, orgs, memberships (rank guard), workspaces, offers, offer_access, teams, audit (triggers), domain_events outbox, RPCs, full RLS.
+- Auth (sign in/up, callback, middleware, open-redirect protection), onboarding, app shell, Overview, Team Management, Settings (+ audit log), honest placeholders for later-phase modules.
+- Docs set + `.env.example`.
+
+**Verified**
+- `npm test`: 16 tests pass (12 DB integration: bootstrap, anonymous rejection, cross-tenant read/write isolation, audit immutability, outbox privacy, permission gating, offer-level visibility, escalation prevention, rank guard, audit on role change, profile isolation; 4 unit).
+- `typecheck`, `lint`, `build` pass. Smoke: unauthenticated `/team` → 307 `/login?next=/team`; login/signup render (screenshot).
+
+**Not verified / blocked**
+- Live E2E with real Supabase Auth (Docker images blocked in container). Checklist once a project exists: sign up → onboarding → org created → add 2nd user → change role → suspend → offer access → switch org → audit log shows entries → closer account sees reduced sidebar.
+
+**Next:** Phase 2 migration (contacts → appointments → call_outcomes) + `submit_post_call_report` RPC with idempotency tests first.

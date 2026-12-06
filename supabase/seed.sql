@@ -1,0 +1,3 @@
+-- DEV SEED: intentionally empty in Phase 1. Users must sign up via Supabase Auth;
+-- the first user then creates an organization through the onboarding screen
+-- (public.create_organization RPC). Integration tests create their own fixtures.
