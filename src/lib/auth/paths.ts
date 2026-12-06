@@ -1,4 +1,4 @@
-const PUBLIC = ["/preview", "/login", "/signup", "/auth/callback", "/book"];
+const PUBLIC = ["/preview", "/login", "/signup", "/auth/callback", "/book", "/api/inbound"];
 export const isPublicPath = (p: string) => PUBLIC.some((x) => p === x || p.startsWith(x + "/"));
 
 /** Only allow same-origin relative redirects (prevents open redirect). */

@@ -61,3 +61,25 @@ export async function deleteRule(_: ActionResult | null, fd: FormData): Promise<
   refresh();
   return { ok: true, message: "Rule deleted" };
 }
+
+export type LeadSourceResult = ActionResult & { token?: string };
+export async function createLeadSource(_: LeadSourceResult | null, fd: FormData): Promise<LeadSourceResult> {
+  const ctx = await getAppContext();
+  const p = z.object({ name: z.string().trim().min(1, "Name it").max(80), offer: uuid, kind: z.enum(["ghl", "webhook"]) }).safeParse(Object.fromEntries(fd));
+  if (!p.success) return zodFail(p.error);
+  const { data, error } = await (await createClient()).rpc("create_lead_source", { p_org: ctx.org.id, p_offer: p.data.offer, p_name: p.data.name, p_kind: p.data.kind });
+  if (error) return dbFail(error);
+  refresh();
+  return { ok: true, message: "Lead source created", token: (data as { token: string }).token };
+}
+
+export async function leadSourceCommand(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const p = z.object({ id: uuid, op: z.enum(["enable", "disable", "delete"]) }).safeParse(Object.fromEntries(fd));
+  if (!p.success) return zodFail(p.error);
+  const sb = await createClient();
+  const { error } = p.data.op === "delete" ? await sb.rpc("delete_lead_source", { p_id: p.data.id })
+    : await sb.rpc("set_lead_source_status", { p_id: p.data.id, p_status: p.data.op === "enable" ? "active" : "disabled" });
+  if (error) return dbFail(error);
+  refresh();
+  return { ok: true, message: { enable: "Enabled", disable: "Disabled", delete: "Lead source deleted" }[p.data.op] };
+}
