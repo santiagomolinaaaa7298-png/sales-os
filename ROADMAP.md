@@ -60,7 +60,10 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | `revenue_summary` (RLS-scoped): contracted, verified, unverified, refunds, chargebacks, net, collection rate, overdue | ✅ | DB test |
 | UI: /revenue, /commissions | 🟡 | typecheck/lint/build; deployed READY; not clicked through logged-in |
 | Product catalog, tiered/fixed commissions, provider sync (Stripe/Hotmart) | ⏳ | product catalog + tiers later; provider sync in Phase 5 |
-## Multi-organization operation ✅ (create/switch orgs, per-org team, scoped detail pages) · Phase 5a — Outbox delivery, integrations, automations ✅ (2026-12-12)
+## Multi-organization operation ✅ (2026-12-13)
+- Create and switch organizations from the app; each one fully isolated (data, team, roles, offer access). Team Management can add a person to several orgs as independent memberships. Detail pages scoped to the active org.
+
+## Phase 5a — Outbox delivery, integrations, automations ✅ (2026-12-12)
 | Deliverable | Status | Verification |
 |---|---|---|
 | Outbox worker inside Postgres: `domain_events` → `deliveries` fan-out trigger; `dispatch_deliveries()` via pg_cron (every minute) + pg_net; retries with backoff (5 attempts), manual retry | 🟡 | migration `20261212000001`; DB tests with a pg_net shim; live E2E 11/11 (real HTTP 200 sent, HTTP 500 retried, via pg_cron) |
