@@ -27,7 +27,7 @@ export const MODULES: NavModule[] = [
   { slug: "sales-analytics", label: "Sales Analytics", icon: "BarChart3", group: "Insights", anyOf: ["analytics.sales"], status: "live", phase: 3, description: "Show, close and cash KPIs by rep, team and offer." },
   { slug: "marketing-analytics", label: "Marketing Analytics", icon: "Megaphone", group: "Insights", anyOf: ["analytics.marketing"], status: "live", phase: 3, description: "Attribution to revenue, CAC, ROAS." },
   { slug: "leaderboards", label: "Leaderboards", icon: "Trophy", group: "Insights", anyOf: [], status: "live", phase: 3, description: "Real-time rankings." },
-  { slug: "reports", label: "Reports", icon: "FileText", group: "Insights", anyOf: ["reports.read"], status: "planned", phase: 3, description: "Auto-generated daily/weekly/monthly reports." },
+  { slug: "reports", label: "Reports", icon: "FileText", group: "Insights", anyOf: ["reports.read"], status: "live", phase: 3, description: "Auto-generated daily/weekly/monthly reports." },
   { slug: "revenue", label: "Revenue", icon: "DollarSign", group: "Finance", anyOf: ["revenue.read"], status: "planned", phase: 4, description: "Contracted vs collected revenue." },
   { slug: "commissions", label: "Commissions", icon: "Percent", group: "Finance", anyOf: ["commissions.read_all", "commissions.read_own"], status: "planned", phase: 4, description: "Estimated, approved and paid commissions." },
   { slug: "team", label: "Team Management", icon: "UserCog", group: "Organization", anyOf: ["members.read"], status: "live", phase: 1, description: "Members, roles and offer access." },

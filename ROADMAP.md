@@ -32,15 +32,23 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | In-app reminders: unreported calls, calls in next 24 h, overdue/due tasks; topbar badge | 🟡 | derived live from tables (no stored state); build |
 | Email/push reminders | ⏳ | needs an email provider — Phase 5 |
 
-## Phase 3 — Analytics 🟡 (2026-12-09)
+## Phase 3 — Analytics ✅ (2026-12-09)
 | Deliverable | Status | Verification |
 |---|---|---|
-| `sales_metrics` (SECURITY INVOKER → RLS-scoped), grouped by closer/setter/offer/source/day, formulas per METRICS_DICTIONARY | 🟡 | migration `20261209000001`; 6 DB tests (formulas, grouping, RLS scoping, null on /0); live pending migration |
+| `sales_metrics` (SECURITY INVOKER → RLS-scoped), grouped by closer/setter/offer/source/day, formulas per METRICS_DICTIONARY | 🟡 | migration `20261209000001`; 6 DB tests (formulas, grouping, RLS scoping, null on /0); live E2E (totals, source, RLS, leaderboard, outsider/anon denied) |
 | `period_bounds`: today/7d/30d/commercial cycle in org timezone | 🟡 | DB test (cycle day 15, America/Bogota) |
 | `leaderboard` (aggregates only, members only, offer-scoped) | 🟡 | DB test |
 | UI: My Dashboard, Sales Analytics (KPIs, daily trend, breakdown), Marketing Analytics (funnel by first-touch source, data-quality flag), Leaderboards (Realtime) | 🟡 | typecheck/lint/build |
 | CPL / CAC / ROAS | ⏳ | needs ad spend (Phase 5 integrations) — shown as "missing" |
-| Report snapshots + manager comments | ⏳ | Phase 3b |
+| Report snapshots + manager comments | ➜ | Phase 3b |
+## Phase 3b — Reports 🟡 (2026-12-10)
+| Deliverable | Status | Verification |
+|---|---|---|
+| `report_snapshots`: daily / weekly / monthly / commercial-cycle, frozen per closed period, auto-generated on first visit (`ensure_reports`), regenerate bumps version | 🟡 | migration `20261210000001`; DB tests (idempotent, frozen until regenerated, RLS) |
+| Manager comments (`reports.comment`), authors delete own | 🟡 | DB test |
+| /reports UI | 🟡 | typecheck/lint/build |
+| Scheduled generation + email delivery | ⏳ | needs a scheduler/email provider (Phase 5) |
+
 ## Phase 4 — Financial ⏳
 Products, transactions & verification, payment plans, versioned commission rules, commission lifecycle, refunds/chargebacks/clawbacks.
 ## Phase 5 — Integrations & Automations ⏳

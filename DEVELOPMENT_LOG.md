@@ -59,3 +59,17 @@
 
 **Pending**
 - Apply the migration in Supabase, merge to `main`, live check.
+
+## 2026-12-09 — Phase 3 live
+- Migration applied; `main` deployed (READY). Live E2E against production Supabase: period bounds, totals, source split, closer RLS scope, leaderboard, outsider/anon denied.
+
+## 2026-12-10 — Phase 3b Reports
+**Done**
+- Migration `20261210000001_reports.sql`: `report_snapshots`, `report_comments`, `reports.comment` permission, `ensure_reports`, `add_report_comment`, `delete_report_comment`.
+- UI: /reports (type tabs, period picker, KPIs, closer/setter/offer/source tables, comments, regenerate).
+
+**Verified**
+- `npm test`: 53 pass (4 new). typecheck, lint, build pass.
+
+**Pending**
+- Apply the migration in Supabase, merge to `main`, live check.
