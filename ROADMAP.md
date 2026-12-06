@@ -41,12 +41,12 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | UI: My Dashboard, Sales Analytics (KPIs, daily trend, breakdown), Marketing Analytics (funnel by first-touch source, data-quality flag), Leaderboards (Realtime) | 🟡 | typecheck/lint/build |
 | CPL / CAC / ROAS | ⏳ | needs ad spend (Phase 5 integrations) — shown as "missing" |
 | Report snapshots + manager comments | ➜ | Phase 3b |
-## Phase 3b — Reports 🟡 (2026-12-10)
+## Phase 3b — Reports ✅ (2026-12-10)
 | Deliverable | Status | Verification |
 |---|---|---|
-| `report_snapshots`: daily / weekly / monthly / commercial-cycle, frozen per closed period, auto-generated on first visit (`ensure_reports`), regenerate bumps version | 🟡 | migration `20261210000001`; DB tests (idempotent, frozen until regenerated, RLS) |
-| Manager comments (`reports.comment`), authors delete own | 🟡 | DB test |
-| /reports UI | 🟡 | typecheck/lint/build |
+| `report_snapshots`: daily / weekly / monthly / commercial-cycle, frozen per closed period, auto-generated on first visit (`ensure_reports`), regenerate bumps version | ✅ | migration `20261210000001`; DB tests; live E2E 11/11 |
+| Manager comments (`reports.comment`), authors delete own | ✅ | DB test + live E2E |
+| /reports UI | 🟡 | typecheck/lint/build; deployed READY; not clicked through logged-in |
 | Scheduled generation + email delivery | ⏳ | needs a scheduler/email provider (Phase 5) |
 
 ## Phase 4 — Financial ⏳

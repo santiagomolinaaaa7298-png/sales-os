@@ -73,3 +73,6 @@
 
 **Pending**
 - Apply the migration in Supabase, merge to `main`, live check.
+
+## 2026-12-10 — Phase 3b live
+- Migration applied; `main` deployed (READY). Live E2E against production Supabase: 11/11 (generation, idempotency, regenerate v2, comments, closer/outsider/direct-write denied).
