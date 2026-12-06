@@ -43,3 +43,9 @@ An appointment is pending when `status = 'scheduled' and ends_at <= now()` (`v_p
 - `calendars` (availability, round-robin, public booking links): calls are booked per closer from the contact page; double booking is prevented by an exclusion constraint. Calendars land with Google Calendar sync (Phase 5).
 - Won calls store reported `contract_value` / `cash_collected` / `payment_type` on the outcome; `transactions` + payment plans + commission records arrive in Phase 4 and will be generated from these rows.
 - CSV import/export and custom pipeline/stage editing: pending (Phase 2b).
+
+## ADR-015 Phase 2b: custom stages, import, reminders
+- Stages get kind `custom` (many per pipeline); built-in kinds stay unique and undeletable because post-call automation and metrics target `kind`, never names. Deleting a custom stage first moves its deals (history source `system`).
+- CSV import runs row by row inside one RPC that calls `create_contact`, so permissions, offer access and dedupe are identical to the UI; each row is its own subtransaction so one bad row doesn't abort the batch. Header-mapped client-side-free parsing on the server; 2 MB / 2,000 rows cap.
+- Export uses the user's own client (RLS) and prefixes cells starting with `= + - @` to block spreadsheet formula injection.
+- Reminders are derived queries (pending outcomes, upcoming calls, due tasks), not stored notifications. Email/push delivery waits for the Phase 5 outbox worker.

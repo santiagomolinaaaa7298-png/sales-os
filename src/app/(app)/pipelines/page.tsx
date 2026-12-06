@@ -57,6 +57,7 @@ export default async function PipelinesPage({ searchParams }: { searchParams: Pr
           )}
           <label className="flex items-center gap-1 text-muted-foreground"><input type="checkbox" name="closed" value="1" defaultChecked={showClosed} /> all closed</label>
           <button className="h-9 rounded-md border border-border px-3 hover:bg-muted">Apply</button>
+          {ctx.permissions.has("pipelines.manage") && <Link href={`/pipelines/settings?offer=${offer.id}`} className="h-9 rounded-md border border-border px-3 leading-9 hover:bg-muted">Edit stages</Link>}
         </form>
       </PageHeader>
       {cards.length === 0 && <p className="text-sm text-muted-foreground">No deals yet — <Link href="/contacts" className="underline">add a contact</Link>.</p>}

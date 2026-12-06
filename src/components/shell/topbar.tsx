@@ -1,7 +1,8 @@
 "use client";
 import { useTransition } from "react";
 import { useTheme } from "next-themes";
-import { LogOut, Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { Bell, LogOut, Moon, Sun } from "lucide-react";
 import type { NavModule } from "@/lib/navigation";
 import type { OrgSummary } from "@/lib/auth/context";
 import { ROLE_LABELS } from "@/lib/auth/roles";
@@ -10,7 +11,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { Select } from "@/components/ui/input";
 import { CommandPalette } from "./command-palette";
 
-export function Topbar({ orgs, org, email, modules }: { orgs: OrgSummary[]; org: OrgSummary; email: string; modules: NavModule[] }) {
+export function Topbar({ orgs, org, email, modules, reminders = null }: { orgs: OrgSummary[]; org: OrgSummary; email: string; modules: NavModule[]; reminders?: number | null }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [pending, start] = useTransition();
   return (
@@ -22,6 +23,13 @@ export function Topbar({ orgs, org, email, modules }: { orgs: OrgSummary[]; org:
       <span className="hidden text-xs text-muted-foreground sm:inline">{ROLE_LABELS[org.role]}</span>
       <div className="ml-auto flex items-center gap-2">
         <CommandPalette modules={modules} />
+        {reminders !== null && (
+          <Link href="/overview" aria-label={`Reminders: ${reminders}`} title="Unreported calls, overdue tasks and calls in the next 2 h"
+            className="relative rounded p-1.5 text-muted-foreground hover:bg-muted">
+            <Bell className="h-4 w-4" />
+            {reminders > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-destructive px-1 text-center text-[10px] font-semibold leading-4 text-white">{reminders > 99 ? "99+" : reminders}</span>}
+          </Link>
+        )}
         <button aria-label="Toggle theme" className="rounded p-1.5 text-muted-foreground hover:bg-muted"
           onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
           <Sun className="hidden h-4 w-4 dark:block" /><Moon className="h-4 w-4 dark:hidden" />

@@ -168,3 +168,68 @@ export async function setTaskStatus(id: string, status: "open" | "done" | "cance
   revalidatePath("/follow-ups");
   return { ok: true, message: status === "done" ? "Done" : "Updated" };
 }
+
+// ---------------------------------------------------------------------
+// Phase 2b: pipeline editor + CSV import
+// ---------------------------------------------------------------------
+type Ok<T> = { ok: true } & T;
+const revalidatePipeline = () => { revalidatePath("/pipelines"); revalidatePath("/pipelines/settings"); };
+
+export async function renameStage(stage: string, name: string): Promise<ActionResult> {
+  const p = z.object({ stage: uuid, name: z.string().trim().min(1, "Name is required").max(60) }).safeParse({ stage, name });
+  if (!p.success) return zodFail(p.error);
+  const { error } = await (await createClient()).rpc("rename_stage", { p_stage: p.data.stage, p_name: p.data.name });
+  if (error) return dbFail(error);
+  revalidatePipeline();
+  return { ok: true, message: "Stage renamed" };
+}
+
+export async function addStage(pipeline: string, name: string, after: string | null): Promise<ActionResult> {
+  const p = z.object({ pipeline: uuid, name: z.string().trim().min(1, "Name is required").max(60), after: uuid.nullable() }).safeParse({ pipeline, name, after });
+  if (!p.success) return zodFail(p.error);
+  const { error } = await (await createClient()).rpc("add_stage", { p_pipeline: p.data.pipeline, p_name: p.data.name, p_after: p.data.after });
+  if (error) return dbFail(error);
+  revalidatePipeline();
+  return { ok: true, message: "Stage added" };
+}
+
+export async function reorderStages(pipeline: string, ids: string[]): Promise<ActionResult> {
+  const p = z.object({ pipeline: uuid, ids: z.array(uuid).min(1).max(30) }).safeParse({ pipeline, ids });
+  if (!p.success) return zodFail(p.error);
+  const { error } = await (await createClient()).rpc("reorder_stages", { p_pipeline: p.data.pipeline, p_ids: p.data.ids });
+  if (error) return dbFail(error);
+  revalidatePipeline();
+  return { ok: true };
+}
+
+export async function deleteStage(stage: string, moveTo: string | null): Promise<ActionResult> {
+  const p = z.object({ stage: uuid, moveTo: uuid.nullable() }).safeParse({ stage, moveTo });
+  if (!p.success) return zodFail(p.error);
+  const { data, error } = await (await createClient()).rpc("delete_stage", { p_stage: p.data.stage, p_move_to: p.data.moveTo });
+  if (error) return dbFail(error);
+  revalidatePipeline();
+  return { ok: true, message: data ? `Stage deleted · ${data} deal(s) moved` : "Stage deleted" };
+}
+
+export interface ImportSummary { total: number; created: number; duplicates: number; failed: number; errors: { row: number; error: string }[]; ignored: string[] }
+
+export async function importContacts(_: (Ok<{ summary: ImportSummary }> | ActionResult) | null, fd: FormData): Promise<Ok<{ summary: ImportSummary }> | ActionResult> {
+  const ctx = await getAppContext();
+  if (!ctx.permissions.has("contacts.import")) return fail("You don't have permission to import contacts.");
+  const offer = uuid.safeParse(fd.get("offer"));
+  if (!offer.success) return fail("Choose an offer");
+  const file = fd.get("file");
+  if (!(file instanceof File) || file.size === 0) return fail("Choose a CSV file");
+  if (file.size > 2 * 1024 * 1024) return fail("File is larger than 2 MB — split it");
+  const { parseCsv, rowsFromCsv } = await import("@/lib/csv");
+  const { rows, ignored, missingName } = rowsFromCsv(parseCsv(await file.text()));
+  if (missingName) return fail("The CSV needs a full_name (or name) column");
+  if (rows.length === 0) return fail("The file has no data rows");
+  if (rows.length > 2000) return fail(`The file has ${rows.length} rows — import at most 2,000 at a time`);
+  const { data, error } = await (await createClient()).rpc("import_contacts", { p_org: ctx.org.id, p_offer: offer.data, p_rows: rows });
+  if (error) return dbFail(error);
+  revalidatePath("/contacts");
+  // the RPC counts rows from 1; the user sees the header as line 1
+  const s = data as Omit<ImportSummary, "ignored">;
+  return { ok: true, summary: { ...s, errors: s.errors.map((e) => ({ ...e, row: e.row + 1 })), ignored } };
+}

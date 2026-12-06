@@ -45,7 +45,12 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Contacts" description={`${count ?? 0} contacts you can see`} />
+      <PageHeader title="Contacts" description={`${count ?? 0} contacts you can see`}>
+        <div className="flex gap-2 text-sm">
+          {ctx.permissions.has("contacts.import") && <Link href="/contacts/import" className="h-9 rounded-md border border-border px-3 leading-9 hover:bg-muted">Import CSV</Link>}
+          {ctx.permissions.has("contacts.export") && <a href={`/contacts/export${offer ? `?offer=${offer}` : ""}`} className="h-9 rounded-md border border-border px-3 leading-9 hover:bg-muted">Export CSV</a>}
+        </div>
+      </PageHeader>
       {canWrite && (offers.length === 0 ? (
         <EmptyState title="No active offer" description="Create an offer in Settings (or ask for access) before adding contacts." />
       ) : (

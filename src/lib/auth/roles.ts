@@ -19,4 +19,4 @@ export type Permission =
   | "analytics.sales" | "analytics.marketing" | "marketing.spend.manage" | "revenue.read"
   | "transactions.verify" | "commissions.read_all" | "commissions.read_own" | "commissions.manage"
   | "reports.read" | "automations.manage" | "integrations.manage"
-  | "appointments.book" | "tasks.read_all";
+  | "appointments.book" | "tasks.read_all" | "contacts.import" | "contacts.export";

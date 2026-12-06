@@ -4,6 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { MODULES } from "@/lib/navigation";
 import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
+import { getMyReminders } from "@/lib/sales/data";
+import { RemindersCard } from "@/components/sales/reminders-card";
+import { RealtimeRefresh } from "@/components/realtime-refresh";
 
 export default async function Overview({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const ctx = await getAppContext();
@@ -15,6 +18,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     count("offers"), count("teams"), count("workspaces"),
     ctx.permissions.has("members.read") ? count("organization_memberships") : Promise.resolve(null),
   ]);
+  const sales = ctx.permissions.has("contacts.read_all") || ctx.permissions.has("contacts.read_own");
+  const reminders = sales ? await getMyReminders(ctx) : null;
   const stats = [
     { label: "Offers you can access", value: offers },
     { label: "Workspaces", value: workspaces },
@@ -27,6 +32,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <div className="space-y-6">
       <PageHeader title={`Welcome${ctx.user.fullName ? `, ${ctx.user.fullName.split(" ")[0]}` : ""}`} description={ctx.org.name} />
       {denied && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">You don&apos;t have access to that page ({denied}).</div>}
+      {reminders && <><RealtimeRefresh table="appointments" orgId={ctx.org.id} /><RealtimeRefresh table="tasks" orgId={ctx.org.id} /><RemindersCard r={reminders} /></>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label}><CardContent className="pt-5">

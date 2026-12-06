@@ -31,3 +31,17 @@
 
 **Pending**
 - Apply the migration in Supabase (SQL editor), then live E2E: create contact → book call → (move it to the past) → report won/follow-up → kanban + tasks update.
+
+## 2026-12-07 — Phase 2 live
+- Migration applied in production Supabase; `main` deployed (READY). Live E2E (supabase-js, 3 users): 16/16 checks pass.
+
+## 2026-12-08 — Phase 2b Operations tooling
+**Done**
+- Migration `20261208000001_phase2b.sql`: `contacts.import`/`contacts.export` permissions, custom stages, `rename_stage`/`add_stage`/`reorder_stages`/`delete_stage`, `import_contacts`.
+- UI: /pipelines/settings stage editor, /contacts/import, /contacts/export (CSV), reminders card on Overview + topbar badge.
+
+**Verified**
+- `npm test`: 41 pass (4 new DB + 4 CSV unit). typecheck, lint, build pass.
+
+**Pending**
+- Apply the migration in Supabase, merge to `main`, live check.

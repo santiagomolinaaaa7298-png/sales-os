@@ -14,14 +14,23 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | Settings: org (timezone, currency, commercial cycle), workspaces, offers, audit log | 🟡 | live E2E pending |
 | Team Management: add by email, change role, suspend, offer access | 🟡 | DB rules tested; UI live E2E pending |
 
-## Phase 2 — Core Sales Operations 🟡 (2026-12-07)
+## Phase 2 — Core Sales Operations ✅ (2026-12-07)
 | Deliverable | Status | Verification |
 |---|---|---|
 | Schema: contacts, attribution, pipelines/stages (semantic `kind`), opportunities (+history, optimistic lock), appointments (no double booking), call outcomes (+revisions, objections), follow-ups, tasks, activity timeline | ✅ | migration `20261207000001` applies on PG16; 17 DB tests |
 | `submit_post_call_report` RPC: transactional, idempotent, revisions | ✅ | tests: same-key replay is a no-op; 4 concurrent same-key calls → 1 report; edits revise without duplicating follow-ups/tasks; outcome switch cancels them; other closers/setters rejected; manager can correct |
 | RLS: reps see only assigned records; managers see all; clients cannot write tables directly | ✅ | DB tests |
-| UI: Contacts (search, create, detail, timeline, notes, attribution), Pipeline Kanban (drag & drop, optimistic, realtime), Opportunities, Appointments (pending outcomes, book/cancel/reschedule), post-call report form, Tasks, Follow-ups | 🟡 | typecheck/lint/build pass; live E2E against Supabase pending until the migration is applied |
-| Calendars/round-robin, CSV import/export, pipeline editor, reminders | ⏳ | see ADR-014 |
+| UI: Contacts (search, create, detail, timeline, notes, attribution), Pipeline Kanban (drag & drop, optimistic, realtime), Opportunities, Appointments (pending outcomes, book/cancel/reschedule), post-call report form, Tasks, Follow-ups | ✅ | typecheck/lint/build pass; live E2E against production Supabase (16 checks incl. 3 concurrent same-key reports → 1 outcome) |
+| Calendars/round-robin | ⏳ | Phase 5 (ADR-014) |
+
+## Phase 2b — Operations tooling 🟡 (2026-12-08)
+| Deliverable | Status | Verification |
+|---|---|---|
+| Pipeline editor: rename, add custom stages, reorder, delete custom stages (deals moved first) | 🟡 | migration `20261208000001`; DB tests; live pending migration |
+| CSV import (≤2,000 rows, dedupe, per-row errors, team mapping by email) via `import_contacts` → `create_contact` | 🟡 | DB + parser unit tests |
+| CSV export (RLS-scoped, formula-injection safe) | 🟡 | parser unit tests; build |
+| In-app reminders: unreported calls, calls in next 24 h, overdue/due tasks; topbar badge | 🟡 | derived live from tables (no stored state); build |
+| Email/push reminders | ⏳ | needs an email provider — Phase 5 |
 
 ## Phase 3 — Analytics ⏳
 Metric views per METRICS_DICTIONARY.md, rep/manager/marketing dashboards (Recharts), commercial-cycle filters, leaderboards (Realtime), automated report snapshots + manager comments.
