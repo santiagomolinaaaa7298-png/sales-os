@@ -134,3 +134,9 @@
 - `/book/<slug>?ref=<code>`; setters see their personal link on /calendars.
 - Tests 83/83 (new setter-link test). typecheck/lint/build pass.
 - Applied in production; live E2E 7/7 (closer has no ref, setter ref stable, anon booking through ref credits the setter, setter sees the call).
+## 2026-12-15 — Google Calendar sync
+**Done**
+- Migration `20261215000001_google_calendar.sql`, `/api/google/connect|callback`, Google Calendar card on `/calendars` (status, connect/reconnect/disconnect, retry failed, recent sync rows).
+**Verified**
+- DB tests (81/81): unconfigured refusal, redirect allowlist, state single-use and user-bound, code exchange payload, email from id_token, token response wiped, secrets unreadable, event create/delete payloads, 401 → refresh → retry, disconnect revokes and stops queueing. typecheck/lint/build pass.
+**Blocked:** live E2E needs the owner's Google OAuth client (inserted via SQL into `private.google_oauth_app`).

@@ -9,16 +9,18 @@ import { PageHeader } from "@/components/shell/page-header";
 import { AvailabilityEditor, type Range } from "@/components/calendar/availability-editor";
 import { CopyLink } from "@/components/calendar/copy-link";
 import { WeekBoard, type BoardAppt } from "@/components/calendar/week-board";
+import { GoogleButtons } from "@/components/calendar/google-buttons";
+import { LocalTime } from "@/components/ui/datetime";
 
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const hhmm = (t: string) => t.slice(0, 5);
 
-export default async function CalendarsPage({ searchParams }: { searchParams: Promise<{ rep?: string; week?: string }> }) {
+export default async function CalendarsPage({ searchParams }: { searchParams: Promise<{ rep?: string; week?: string; google?: string; google_error?: string }> }) {
   const ctx = await getAppContext();
   const manage = ctx.permissions.has("calendars.manage");
   const runsCalls = ctx.permissions.has("call_outcomes.report");
   if (!manage && !runsCalls && !ctx.permissions.has("appointments.book")) redirect("/overview?denied=calendars");
-  const { rep, week: weekParam } = await searchParams;
+  const { rep, week: weekParam, google, google_error } = await searchParams;
   const supabase = await createClient();
   const [members, offers, { data: cals }, { data: cms }, { data: schedules }, { data: wins }] = await Promise.all([
     getMembers(ctx.org.id), getActiveOffers(ctx.org.id),
@@ -29,6 +31,13 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
   ]);
   const isSetter = ctx.org.role === "setter" || ctx.org.role === "sdr";
   const myRef = isSetter ? ((await supabase.rpc("my_booking_ref", { p_org: ctx.org.id })).data as string | null) : null;
+  const [{ data: gcal }, { data: gEvents }] = runsCalls ? await Promise.all([
+    supabase.rpc("my_google_calendar"),
+    supabase.from("google_calendar_events").select("appointment_id, action, status, last_error, html_link, updated_at")
+      .eq("user_id", ctx.user.id).order("updated_at", { ascending: false }).limit(8),
+  ]) : [{ data: null }, { data: [] }];
+  const g = gcal as { configured: boolean; status: string | null; email: string | null; last_error: string | null } | null;
+  const gFailed = (gEvents ?? []).filter((e) => e.status === "failed").length;
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const offerName = new Map(offers.map((o) => [o.id, o.name]));
@@ -78,6 +87,43 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
           <p className="text-xs text-muted-foreground">{seeAll ? "Every closer's calls, one colour each. Click a closer to hide or show them." : "Calls where you are the closer or the setter."}</p></CardHeader>
         <CardContent><WeekBoard week={week} appts={boardAppts} closers={boardClosers} /></CardContent>
       </Card>
+      {google_error && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">{google_error}</div>}
+      {google === "connecting" && g?.status !== "connected" && <div role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm">Google accepted. Finishing the connection — refresh in a few seconds.</div>}
+
+      {runsCalls && g && (
+        <Card>
+          <CardHeader><CardTitle>Google Calendar</CardTitle>
+            <p className="text-xs text-muted-foreground">Calls booked for you are added to your Google Calendar within a minute; cancelled or rescheduled calls are removed.</p></CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {!g.configured ? (
+              <p className="text-muted-foreground">{manage
+                ? "Not set up yet: the workspace owner needs to add a Google OAuth client (see the setup notes in the Google Calendar migration)."
+                : "Not set up yet — ask your admin to enable Google Calendar."}</p>
+            ) : (
+              <>
+                <p>{g.status === "connected" ? <>Connected as <span className="font-medium">{g.email ?? "your Google account"}</span>.</>
+                  : g.status === "connecting" ? "Connecting…"
+                  : g.status === "error" ? <span className="text-destructive">Connection problem: {g.last_error}</span>
+                  : "Not connected."}</p>
+                <GoogleButtons connected={!!g.status} failed={gFailed} />
+                {(gEvents ?? []).length > 0 && (
+                  <div className="divide-y divide-border rounded-md border border-border text-xs">
+                    {(gEvents ?? []).map((e) => (
+                      <div key={e.appointment_id + e.action} className="flex flex-wrap items-center gap-2 px-3 py-1.5">
+                        <span>{e.action === "create" ? "Add event" : "Remove event"}</span>
+                        <Badge>{e.status}</Badge>
+                        {e.html_link && e.action === "create" && e.status === "synced" && <a href={e.html_link} target="_blank" rel="noreferrer" className="hover:underline">Open in Google</a>}
+                        {e.last_error && e.status !== "synced" && <span className="text-muted-foreground">{e.last_error}</span>}
+                        <span className="ml-auto text-muted-foreground"><LocalTime iso={e.updated_at} /></span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {(runsCalls || editing) && (
         <Card>

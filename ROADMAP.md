@@ -21,7 +21,8 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | `submit_post_call_report` RPC: transactional, idempotent, revisions | ✅ | tests: same-key replay is a no-op; 4 concurrent same-key calls → 1 report; edits revise without duplicating follow-ups/tasks; outcome switch cancels them; other closers/setters rejected; manager can correct |
 | RLS: reps see only assigned records; managers see all; clients cannot write tables directly | ✅ | DB tests |
 | UI: Contacts (search, create, detail, timeline, notes, attribution), Pipeline Kanban (drag & drop, optimistic, realtime), Opportunities, Appointments (pending outcomes, book/cancel/reschedule), post-call report form, Tasks, Follow-ups | ✅ | typecheck/lint/build pass; live E2E against production Supabase (16 checks incl. 3 concurrent same-key reports → 1 outcome) |
-| Calendars: rep weekly availability (timezones), round-robin calendars per offer, in-app slot booking, public booking links `/book/<slug>` | ✅ | migration `20261214000001`; 4 DB tests (79/79 suite); live E2E 14/14. Google Calendar sync still Phase 5 (needs OAuth app) |
+| Calendars: rep weekly availability (timezones), round-robin calendars per offer, in-app slot booking, public booking links `/book/<slug>` | ✅ | migration `20261214000001`; 4 DB tests (79/79 suite); live E2E 14/14. Google Calendar sync: see below |
+| Google Calendar sync (rep's primary calendar: add on booking, remove on cancel/reschedule; Postgres + pg_net worker, tokens in `private`) | 🟡 | migration `20261215000001`; 2 DB tests (81/81). Blocked on owner's Google OAuth client for live E2E |
 
 ## Phase 2b — Operations tooling ✅ (2026-12-08)
 | Deliverable | Status | Verification |
