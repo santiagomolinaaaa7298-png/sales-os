@@ -49,8 +49,17 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | /reports UI | 🟡 | typecheck/lint/build; deployed READY; not clicked through logged-in |
 | Scheduled generation + email delivery | ⏳ | needs a scheduler/email provider (Phase 5) |
 
-## Phase 4 — Financial ⏳
-Products, transactions & verification, payment plans, versioned commission rules, commission lifecycle, refunds/chargebacks/clawbacks.
+## Phase 4 — Financial 🟡 (2026-12-11)
+| Deliverable | Status | Verification |
+|---|---|---|
+| `transactions` (payment/refund/chargeback · reported_unverified/verified/failed · idempotency key · external id unique per provider); won call report → unverified transaction via trigger (edits update it, lost removes it, verified ones are never rewritten) | 🟡 | migration `20261211000001`; 8 DB tests; live E2E pending |
+| Verification queue (`review_transaction`, `transactions.verify`), manual payments (`record_payment`, new `transactions.record`) | 🟡 | DB tests |
+| Payment plans + installments (`create_payment_plan`, pay via `record_payment`, overdue derived) | 🟡 | DB test (rounding, completion, replace guard) |
+| Versioned commission rules (role × offer × person, most specific wins, new version closes the old) | 🟡 | DB tests |
+| Commission lifecycle estimated → pending → approved → paid / reversed; refunds & chargebacks create negative clawback records; paid rows immutable | 🟡 | DB tests |
+| `revenue_summary` (RLS-scoped): contracted, verified, unverified, refunds, chargebacks, net, collection rate, overdue | 🟡 | DB test |
+| UI: /revenue, /commissions | 🟡 | typecheck/lint/build |
+| Product catalog, tiered/fixed commissions, provider sync (Stripe/Hotmart) | ⏳ | product catalog + tiers later; provider sync in Phase 5 |
 ## Phase 5 — Integrations & Automations ⏳
 Outbox worker, adapters (Slack, Discord, email, webhooks first; then Meta/Google Ads, Google Calendar, Zoom, Stripe, Hotmart…), signed inbound webhooks, automation rules, email invitations.
 ## Phase 6 — Production readiness ⏳

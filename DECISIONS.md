@@ -55,3 +55,10 @@ An appointment is pending when `status = 'scheduled' and ends_at <= now()` (`v_p
 
 ## ADR-017 — Reports are frozen snapshots generated lazily
 A report is `sales_metrics()` frozen in `report_snapshots` for the latest CLOSED day/week/month/cycle (org timezone). It is created the first time a report reader opens /reports after the period closes, so no cron or service-role key is needed. Later corrections to call reports do not change a published report until a manager clicks Regenerate (version + 1). Generation requires rank ≥ 60 (sees every offer) so snapshots are org-wide. Scheduled generation/email delivery comes with Phase 5's worker.
+
+## ADR-018 — Financial: reported vs verified money, derived commissions
+- A won call report's cash becomes a `reported_unverified` transaction through a trigger on `call_outcomes`, so `submit_post_call_report` is untouched and replays stay idempotent. Only finance (`transactions.verify`) turns it into `verified` or `failed`; once reviewed, report edits no longer change it.
+- Cash collected (METRICS_DICTIONARY) = verified payments − refunds − chargebacks. Unverified cash is always shown separately.
+- Commission records are derived per transaction × beneficiary (closer, setter) with the rule version effective at `occurred_at`; rules are versioned (closing the open version) and the most specific scope wins (person › offer › everyone). Status follows the transaction (estimated → pending → reversed); approve/paid are manager steps. Paid rows are never modified: a refund/chargeback is a new negative transaction producing negative clawback records at the original rate.
+- Percent-of-cash only for now; tiers/fixed bonuses and a product catalog are deferred until needed. Payment plans split the remaining balance into equal installments (last absorbs rounding); paying an installment is a verified `record_payment`.
+

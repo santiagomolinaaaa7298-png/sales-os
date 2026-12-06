@@ -76,3 +76,9 @@
 
 ## 2026-12-10 — Phase 3b live
 - Migration applied; `main` deployed (READY). Live E2E against production Supabase: 11/11 (generation, idempotency, regenerate v2, comments, closer/outsider/direct-write denied).
+
+## 2026-12-11 — Phase 4: financial
+- Migration `20261211000001_financial.sql`: transactions, payment plans/installments, commission rules/records, RLS (reps see only their own money), RPCs `review_transaction`, `record_payment`, `record_refund`, `create_payment_plan`, `set_commission_rule`, `advance_commissions`, `revenue_summary`; backfills existing won reports.
+- UI: Revenue (KPIs, verification queue, won deals → plans/payments, installments, refunds) and Commissions (totals by status, approve/pay, rates editor).
+- Tests: 8 new DB tests; full suite 61/61. Live E2E after the SQL is applied.
+
