@@ -32,7 +32,7 @@ export async function signUp(_: ActionResult | null, fd: FormData): Promise<Acti
   });
   if (error) return fail(error.message);
   if (!data.session) return { ok: true, message: "Check your email to confirm your account." };
-  redirect("/onboarding");
+  redirect("/overview"); // context sends people without an organization to /onboarding
 }
 
 export async function signOut() {
