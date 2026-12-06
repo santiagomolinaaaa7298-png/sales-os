@@ -8,16 +8,17 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/c
 import { PageHeader } from "@/components/shell/page-header";
 import { AvailabilityEditor, type Range } from "@/components/calendar/availability-editor";
 import { CopyLink } from "@/components/calendar/copy-link";
+import { WeekBoard, type BoardAppt } from "@/components/calendar/week-board";
 
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const hhmm = (t: string) => t.slice(0, 5);
 
-export default async function CalendarsPage({ searchParams }: { searchParams: Promise<{ rep?: string }> }) {
+export default async function CalendarsPage({ searchParams }: { searchParams: Promise<{ rep?: string; week?: string }> }) {
   const ctx = await getAppContext();
   const manage = ctx.permissions.has("calendars.manage");
   const runsCalls = ctx.permissions.has("call_outcomes.report");
   if (!manage && !runsCalls && !ctx.permissions.has("appointments.book")) redirect("/overview?denied=calendars");
-  const { rep } = await searchParams;
+  const { rep, week: weekParam } = await searchParams;
   const supabase = await createClient();
   const [members, offers, { data: cals }, { data: cms }, { data: schedules }, { data: wins }] = await Promise.all([
     getMembers(ctx.org.id), getActiveOffers(ctx.org.id),
@@ -41,6 +42,29 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
       .map((d) => `${DAY[d]} ${rs.filter((r) => r.weekday === d).map((r) => `${r.start}–${r.end}`).join(", ")}`).join(" · ");
   };
   const closers = members.filter((m) => m.canRunCalls);
+
+  // Booked-calls board: fetch a padded window around the week; the client trims to its local week.
+  const week = weekParam && /^\d{4}-\d{2}-\d{2}$/.test(weekParam) && !isNaN(Date.parse(weekParam)) ? weekParam : new Date().toISOString().slice(0, 10);
+  const anchor = new Date(`${week}T00:00:00Z`).getTime();
+  const seeAll = ctx.permissions.has("appointments.read_all");
+  let q = supabase.from("appointments").select("id, contact_id, closer_id, setter_id, starts_at, ends_at, status, meeting_url")
+    .eq("organization_id", ctx.org.id).gte("starts_at", new Date(anchor - 8 * 86400e3).toISOString())
+    .lt("starts_at", new Date(anchor + 9 * 86400e3).toISOString()).order("starts_at").limit(1000);
+  if (!seeAll) q = q.or(`closer_id.eq.${ctx.user.id},setter_id.eq.${ctx.user.id}`);
+  const { data: rawAppts } = await q;
+  const ids = (rawAppts ?? []).map((a) => a.id);
+  const cids = [...new Set((rawAppts ?? []).map((a) => a.contact_id))];
+  const [{ data: outs }, { data: cts }] = await Promise.all([
+    ids.length ? supabase.from("call_outcomes").select("appointment_id, attendance").in("appointment_id", ids) : Promise.resolve({ data: [] as { appointment_id: string; attendance: string }[] }),
+    cids.length ? supabase.from("contacts").select("id, full_name").in("id", cids) : Promise.resolve({ data: [] as { id: string; full_name: string }[] }),
+  ]);
+  const att = new Map((outs ?? []).map((o) => [o.appointment_id, o.attendance as string]));
+  const cn = new Map((cts ?? []).map((c) => [c.id, c.full_name as string]));
+  const boardAppts: BoardAppt[] = (rawAppts ?? []).map((a) => ({ ...a, contact: cn.get(a.contact_id) ?? "Contact",
+    setter: a.setter_id ? nameOf(members, a.setter_id) : null, attendance: att.get(a.id) ?? null }));
+  const boardIds = new Set(boardAppts.map((a) => a.closer_id));
+  const boardClosers = members.filter((m) => m.canRunCalls || boardIds.has(m.id))
+    .filter((m) => seeAll || boardIds.has(m.id)).map((m) => ({ id: m.id, name: m.name }));
   const editing = manage && rep && closers.some((m) => m.id === rep) ? rep : null;
 
   return (
@@ -48,6 +72,12 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
       <PageHeader title="Calendars" description="Weekly availability per rep, round-robin calendars and public booking links. Free times are computed from availability minus booked calls.">
         {manage && <Link href="/calendars/new" className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">New calendar</Link>}
       </PageHeader>
+
+      <Card>
+        <CardHeader><CardTitle>Booked calls</CardTitle>
+          <p className="text-xs text-muted-foreground">{seeAll ? "Every closer's calls, one colour each. Click a closer to hide or show them." : "Calls where you are the closer or the setter."}</p></CardHeader>
+        <CardContent><WeekBoard week={week} appts={boardAppts} closers={boardClosers} /></CardContent>
+      </Card>
 
       {(runsCalls || editing) && (
         <Card>
