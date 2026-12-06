@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, setter: string, closer: string;
 let org: string, offer: string, pipeline: string;
@@ -11,7 +11,7 @@ const stages = async () =>
     { id: string; name: string; kind: string; position: number }[];
 
 beforeAll(async () => {
-  owner = await createUser(`p2b-owner-${s}@t.dev`);
+  owner = await createAdmin(`p2b-owner-${s}@t.dev`);
   setter = await createUser(`p2b-setter-${s}@t.dev`);
   closer = await createUser(`p2b-closer-${s}@t.dev`);
   org = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["P2b", `p2b-${s}`, "Offer"])).id;

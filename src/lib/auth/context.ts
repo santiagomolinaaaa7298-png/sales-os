@@ -13,6 +13,8 @@ export interface AppContext {
   orgs: OrgSummary[];
   org: OrgSummary;
   permissions: Set<Permission>;
+  /** Super Admin or Business Owner somewhere (DB enforces the same rule). */
+  canCreateOrg: boolean;
 }
 
 /** Resolves the signed-in user, their orgs, the active org and its permissions.
@@ -52,6 +54,7 @@ export const getAppContext = cache(async (): Promise<AppContext> => {
     user: { id: user.id, email: user.email ?? "", fullName: profile?.full_name ?? null },
     orgs, org,
     permissions: new Set((perms as unknown as string[]) as Permission[]),
+    canCreateOrg: orgs.some((o) => o.role === "super_admin" || o.role === "business_owner"),
   };
 });
 

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, closer: string, closer2: string, setter: string, outsider: string;
 let org: string, offer: string;
@@ -24,11 +24,11 @@ const metrics = (uid: string, group = "none", user: string | null = null) =>
     "select * from public.sales_metrics($1, now() - interval '30 days', now() + interval '1 day', null, $2, $3)", [org, group, user]);
 
 beforeAll(async () => {
-  owner = await createUser(`an-owner-${s}@t.dev`);
+  owner = await createAdmin(`an-owner-${s}@t.dev`);
   closer = await createUser(`an-closer-${s}@t.dev`);
   closer2 = await createUser(`an-closer2-${s}@t.dev`);
   setter = await createUser(`an-setter-${s}@t.dev`);
-  outsider = await createUser(`an-out-${s}@t.dev`);
+  outsider = await createAdmin(`an-out-${s}@t.dev`);
   org = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["An", `an-${s}`, "Offer"])).id;
   await one(outsider, "select public.create_organization($1,$2,$3) id", ["Out", `ano-${s}`, "X"]);
   offer = (await pool.query("select id from offers where organization_id=$1", [org])).rows[0].id;

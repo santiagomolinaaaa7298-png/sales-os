@@ -104,3 +104,8 @@
 ## 2026-12-13 — Member invitations
 - Migration `20261213000001_invitations.sql`: `organization_invitations`, RPCs `invite_member` (adds an existing user or stores a pending invite; checks members.manage + rank) and `revoke_invitation`; trigger on `auth.users` turns pending invites into memberships once the email is confirmed.
 - Team: "Add member" no longer fails for people without an account; pending invitations list with Revoke. Tests 71/71 (3 new).
+
+## 2026-12-13 — Only admins create organizations
+- Migration `20261213000004_admin_only_orgs.sql`: `can_create_organization()` (Super Admin/Business Owner somewhere, or listed in `private.platform_admins`); `create_organization` refuses everyone else; creators become Super Admin (existing creators upgraded) so they can onboard other admins.
+- UI: "+ New organization", Settings button and /organizations/new only for admins; onboarding shows "Waiting for an invitation" to everyone else. Signup lands on /overview; pending invitations are also accepted on login (`20261213000003`).
+- Tests 75/75 (new `admin-orgs.test.ts`).

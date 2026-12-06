@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, mgr: string, org: string, other: string;
 const s = uniq();
@@ -15,7 +15,7 @@ const roleIn = async (o: string, u: string) =>
   (await pool.query("select role_key from organization_memberships where organization_id=$1 and user_id=$2", [o, u])).rows[0]?.role_key;
 
 beforeAll(async () => {
-  owner = await createUser(`iv-owner-${s}@t.dev`);
+  owner = await createAdmin(`iv-owner-${s}@t.dev`);
   mgr = await createUser(`iv-mgr-${s}@t.dev`);
   org = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["Iv", `iv-${s}`, "O"])).id;
   other = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["Iv2", `iv2-${s}`, "O"])).id;

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 // One owner runs two businesses. Teams, roles and data must stay per organization.
 let owner: string, closerA: string, orgA: string, orgB: string, offerA: string, offerB: string;
@@ -9,7 +9,7 @@ const q = <T = Record<string, unknown>>(uid: string, sql: string, params: unknow
 const one = async <T = Record<string, unknown>>(uid: string, sql: string, params: unknown[] = []) => (await q<T>(uid, sql, params))[0];
 
 beforeAll(async () => {
-  owner = await createUser(`mo-owner-${s}@t.dev`);
+  owner = await createAdmin(`mo-owner-${s}@t.dev`);
   closerA = await createUser(`mo-closer-${s}@t.dev`);
   orgA = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["Biz A", `mo-a-${s}`, "Offer A"])).id;
   orgB = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["Biz B", `mo-b-${s}`, "Offer B"])).id;
@@ -19,9 +19,9 @@ beforeAll(async () => {
 afterAll(() => pool.end());
 
 describe("multiple organizations per owner", () => {
-  it("owner is business owner of both; each org has its own workspace and offer", async () => {
+  it("creator is super admin of both; each org has its own workspace and offer", async () => {
     const m = await q<{ organization_id: string; role_key: string }>(owner, "select organization_id, role_key from organization_memberships where user_id=$1 order by created_at", [owner]);
-    expect(m).toEqual([{ organization_id: orgA, role_key: "business_owner" }, { organization_id: orgB, role_key: "business_owner" }]);
+    expect(m).toEqual([{ organization_id: orgA, role_key: "super_admin" }, { organization_id: orgB, role_key: "super_admin" }]);
     expect((await q(owner, "select id from workspaces where organization_id=$1", [orgB])).length).toBe(1);
   });
 

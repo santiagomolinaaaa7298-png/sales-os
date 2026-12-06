@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, finance: string, closer: string, setter: string, closer2: string, outsider: string;
 let org: string, offer: string;
@@ -27,7 +27,7 @@ const recs = async (tx: string) =>
   (await pool.query("select role, beneficiary_id, amount::float, status, rate_percent::float from commission_records where transaction_id=$1 order by role", [tx])).rows;
 
 beforeAll(async () => {
-  owner = await createUser(`fi-owner-${s}@t.dev`);
+  owner = await createAdmin(`fi-owner-${s}@t.dev`);
   finance = await createUser(`fi-fin-${s}@t.dev`);
   closer = await createUser(`fi-closer-${s}@t.dev`);
   closer2 = await createUser(`fi-closer2-${s}@t.dev`);

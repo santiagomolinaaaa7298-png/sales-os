@@ -13,6 +13,13 @@ export async function createUser(email: string): Promise<string> {
   return id;
 }
 
+/** Create a user allowed to create organizations (platform admin). */
+export async function createAdmin(email: string): Promise<string> {
+  const id = await createUser(email);
+  await pool.query("insert into private.platform_admins (user_id) values ($1)", [id]);
+  return id;
+}
+
 /** Run `fn` inside a transaction impersonating `userId` under the `authenticated` role (RLS active). */
 export async function asUser<T>(userId: string | null, fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await pool.connect();

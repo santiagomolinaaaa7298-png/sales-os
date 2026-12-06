@@ -22,6 +22,8 @@ export async function createOrganization(_: ActionResult | null, fd: FormData): 
     .safeParse({ name, slug: slugify(String(fd.get("slug") || name)), offer: String(fd.get("offer") ?? "").trim() });
   if (!p.success) return zodFail(p.error);
   const supabase = await createClient();
+  const { data: allowed } = await supabase.rpc("can_create_organization");
+  if (!allowed) return fail("Only admins can create organizations.");
   const { data, error } = await supabase.rpc("create_organization", {
     p_name: p.data.name, p_slug: p.data.slug, p_offer_name: p.data.offer || null,
   });

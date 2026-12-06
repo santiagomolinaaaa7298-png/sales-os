@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, outsider: string, closer: string, manager: string;
 let orgA: string, orgB: string;
 
 beforeAll(async () => {
   const s = uniq();
-  owner = await createUser(`owner-${s}@test.dev`);
-  outsider = await createUser(`outsider-${s}@test.dev`);
+  owner = await createAdmin(`owner-${s}@test.dev`);
+  outsider = await createAdmin(`outsider-${s}@test.dev`);
   closer = await createUser(`closer-${s}@test.dev`);
   manager = await createUser(`manager-${s}@test.dev`);
   orgA = await asUser(owner, async (c) =>
@@ -29,7 +29,7 @@ describe("organization bootstrap", () => {
               (select count(*)::int from offers where organization_id=$1) offers,
               (select count(*)::int from domain_events where organization_id=$1 and event_type='organization.created') ev`,
       [orgA, owner]);
-    expect(r.rows[0]).toEqual({ role: "business_owner", ws: 1, offers: 1, ev: 1 });
+    expect(r.rows[0]).toEqual({ role: "super_admin", ws: 1, offers: 1, ev: 1 });
   });
   it("rejects anonymous org creation", async () => {
     await expect(asUser(null, (c) => c.query("select public.create_organization('X','x-anon')"))).rejects.toThrow();
@@ -92,8 +92,10 @@ describe("RBAC", () => {
   it("a members.manager cannot grant a role >= own rank", async () => {
     const s = uniq();
     const admin = await createUser(`admin-${s}@test.dev`);
-    // owner grants finance_manager(60)? use a custom check: owner (90) cannot grant super_admin (100)
-    await expect(asUser(owner, (c) =>
+    const bo = await createUser(`bo-${s}@test.dev`);
+    await asUser(owner, (c) => c.query("select public.add_member_by_email($1,$2,'business_owner')", [orgA, `bo-${s}@test.dev`]));
+    // business owner (90) cannot grant super_admin (100)
+    await expect(asUser(bo, (c) =>
       c.query("select public.add_member_by_email($1,$2,'super_admin')", [orgA, `admin-${s}@test.dev`]))).rejects.toThrow(/insufficient rank/);
     expect(admin).toBeTruthy();
   });

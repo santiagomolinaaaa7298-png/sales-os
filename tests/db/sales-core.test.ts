@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, manager: string, closer: string, closer2: string, setter: string, outsider: string;
 let org: string, offer: string;
@@ -31,12 +31,12 @@ const report = (uid: string, appt: string, payload: Record<string, unknown>, key
   one<{ r: Record<string, unknown> }>(uid, "select public.submit_post_call_report($1,$2,$3) r", [appt, payload, key]).then((x) => x.r);
 
 beforeAll(async () => {
-  owner = await createUser(`p2-owner-${s}@t.dev`);
+  owner = await createAdmin(`p2-owner-${s}@t.dev`);
   manager = await createUser(`p2-mgr-${s}@t.dev`);
   closer = await createUser(`p2-closer-${s}@t.dev`);
   closer2 = await createUser(`p2-closer2-${s}@t.dev`);
   setter = await createUser(`p2-setter-${s}@t.dev`);
-  outsider = await createUser(`p2-out-${s}@t.dev`);
+  outsider = await createAdmin(`p2-out-${s}@t.dev`);
   org = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["P2", `p2-${s}`, "Mentorship"])).id;
   await one(outsider, "select public.create_organization($1,$2,$3) id", ["Other", `p2o-${s}`, "X"]); // outsider has their own org
   offer = (await pool.query("select id from offers where organization_id=$1", [org])).rows[0].id;

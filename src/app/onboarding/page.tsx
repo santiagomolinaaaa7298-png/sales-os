@@ -14,21 +14,22 @@ export default async function Onboarding() {
   const { count } = await supabase.from("organization_memberships").select("id", { count: "exact", head: true })
     .eq("user_id", user.id).eq("status", "active");
   if (accepted || count) redirect("/overview");
+  const { data: canCreate } = await supabase.rpc("can_create_organization");
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-md space-y-6">
         <div className="rounded-lg border border-border p-4 text-sm">
-          <p className="font-medium">Joining a team?</p>
+          <p className="font-medium">Waiting for an invitation</p>
           <p className="mt-1 text-muted-foreground">
             You&apos;re signed in as <span className="text-foreground">{user.email}</span> and aren&apos;t a member of any organization yet.
             Ask your manager to invite exactly this email from Team Management, then reload this page.
-            Don&apos;t create an organization below — that starts a separate, empty business.
           </p>
         </div>
+        {canCreate && (<>
         <div className="space-y-1">
           <h1 className="text-xl font-semibold">Or set up a new organization</h1>
           <p className="text-sm text-muted-foreground">
-            You&apos;ll be its Business Owner. If a teammate already uses Sales OS, ask them to add you instead.
+            You&apos;ll be its Super Admin. If a teammate already uses Sales OS, ask them to add you instead.
           </p>
         </div>
         <ActionForm action={createOrganization} className="space-y-4">
@@ -40,6 +41,7 @@ export default async function Onboarding() {
             <Input id="offer" name="offer" placeholder="Elite Coaching Program" /></div>
           <SubmitButton className="w-full" pendingText="Creating…">Create organization</SubmitButton>
         </ActionForm>
+        </>)}
       </div>
     </div>
   );

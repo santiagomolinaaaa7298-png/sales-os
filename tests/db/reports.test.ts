@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, manager: string, closer: string, outsider: string, org: string, offer: string;
 const s = uniq();
@@ -8,7 +8,7 @@ const q = <T = Record<string, unknown>>(uid: string, sql: string, params: unknow
   asUser(uid, async (c) => (await c.query(sql, params)).rows as T[]);
 
 beforeAll(async () => {
-  owner = await createUser(`rp-owner-${s}@t.dev`);
+  owner = await createAdmin(`rp-owner-${s}@t.dev`);
   manager = await createUser(`rp-mgr-${s}@t.dev`);
   closer = await createUser(`rp-closer-${s}@t.dev`);
   outsider = await createUser(`rp-out-${s}@t.dev`);

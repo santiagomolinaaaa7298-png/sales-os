@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="flex h-screen overflow-hidden">
       <Sidebar modules={modules} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar orgs={ctx.orgs} org={ctx.org} email={ctx.user.email} modules={modules} reminders={reminders} />
+        <Topbar orgs={ctx.orgs} org={ctx.org} email={ctx.user.email} modules={modules} reminders={reminders} canCreateOrg={ctx.canCreateOrg} />
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
       </div>
     </div>

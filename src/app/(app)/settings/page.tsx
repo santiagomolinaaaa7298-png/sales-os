@@ -35,7 +35,7 @@ export default async function SettingsPage() {
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <div><CardTitle>Your organizations</CardTitle>
             <p className="text-xs text-muted-foreground">Each organization is fully isolated: data, team, roles and offer access never cross between them.</p></div>
-          <Link href="/organizations/new" className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90">New organization</Link>
+          {ctx.canCreateOrg && <Link href="/organizations/new" className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90">New organization</Link>}
         </CardHeader>
         <CardContent className="divide-y divide-border p-0">
           {ctx.orgs.map((o) => (

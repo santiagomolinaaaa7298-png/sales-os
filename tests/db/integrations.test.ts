@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
-import { asUser, createUser, pool, uniq } from "./helpers";
+import { asUser, createAdmin, createUser, pool, uniq } from "./helpers";
 
 let owner: string, closer: string, outsider: string, org: string, offer: string;
 const s = uniq();
@@ -14,7 +14,7 @@ const respond = (requestId: number, status: number) =>
   pool.query("insert into net._http_response (id, status_code, content) values ($1,$2,'x')", [requestId, status]);
 
 beforeAll(async () => {
-  owner = await createUser(`in-owner-${s}@t.dev`);
+  owner = await createAdmin(`in-owner-${s}@t.dev`);
   closer = await createUser(`in-closer-${s}@t.dev`);
   outsider = await createUser(`in-out-${s}@t.dev`);
   org = (await one<{ id: string }>(owner, "select public.create_organization($1,$2,$3) id", ["In", `in-${s}`, "Offer"])).id;
