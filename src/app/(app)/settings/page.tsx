@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getAppContext } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { createOffer, createWorkspace, updateOrganization } from "@/lib/orgs/actions";
@@ -13,6 +14,8 @@ import { OrgSwitchButton } from "./org-switch";
 
 export default async function SettingsPage() {
   const ctx = await getAppContext();
+  if (!["org.manage", "workspaces.manage", "offers.manage", "audit.read"].some((x) => ctx.permissions.has(x as Parameters<typeof ctx.permissions.has>[0])))
+    redirect("/overview?denied=org.manage");
   const can = (p: Parameters<typeof ctx.permissions.has>[0]) => ctx.permissions.has(p);
   const supabase = await createClient();
   const [{ data: org }, { data: workspaces }, { data: offers }, audit] = await Promise.all([

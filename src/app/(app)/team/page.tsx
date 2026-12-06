@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_KEYS, ROLE_LABELS, type RoleKey } from "@/lib/auth/roles";
@@ -12,6 +13,7 @@ import { RevokeInvite } from "./revoke-invite";
 
 export default async function TeamPage() {
   const ctx = await requirePermission("members.read");
+  if (!ctx.permissions.has("members.manage") && !ctx.permissions.has("teams.manage")) redirect("/overview?denied=members.manage");
   const canManage = ctx.permissions.has("members.manage");
   const supabase = await createClient();
   const [{ data: members, error }, { data: offers }, { data: access }, { data: roles }] = await Promise.all([

@@ -30,10 +30,10 @@ export const MODULES: NavModule[] = [
   { slug: "reports", label: "Reports", icon: "FileText", group: "Insights", anyOf: ["reports.read"], status: "live", phase: 3, description: "Auto-generated daily/weekly/monthly reports." },
   { slug: "revenue", label: "Revenue", icon: "DollarSign", group: "Finance", anyOf: ["revenue.read"], status: "live", phase: 4, description: "Contracted vs collected revenue." },
   { slug: "commissions", label: "Commissions", icon: "Percent", group: "Finance", anyOf: ["commissions.read_all", "commissions.read_own"], status: "live", phase: 4, description: "Estimated, approved and paid commissions." },
-  { slug: "team", label: "Team Management", icon: "UserCog", group: "Organization", anyOf: ["members.read"], status: "live", phase: 1, description: "Members, roles and offer access." },
+  { slug: "team", label: "Team Management", icon: "UserCog", group: "Organization", anyOf: ["members.manage", "teams.manage"], status: "live", phase: 1, description: "Members, roles and offer access." },
   { slug: "automations", label: "Automations", icon: "Workflow", group: "Organization", anyOf: ["automations.manage"], status: "live", phase: 5, description: "Rules triggered by domain events." },
   { slug: "integrations", label: "Integrations", icon: "Plug", group: "Organization", anyOf: ["integrations.manage"], status: "live", phase: 5, description: "Ads, calendars, payments, messaging." },
-  { slug: "settings", label: "Settings", icon: "Settings", group: "Organization", anyOf: [], status: "live", phase: 1, description: "Organization, workspaces, offers and audit log." },
+  { slug: "settings", label: "Settings", icon: "Settings", group: "Organization", anyOf: ["org.manage", "workspaces.manage", "offers.manage", "audit.read"], status: "live", phase: 1, description: "Organization, workspaces, offers and audit log." },
 ];
 
 export function visibleModules(perms: ReadonlySet<string>): NavModule[] {

@@ -108,4 +108,5 @@
 ## 2026-12-13 — Only admins create organizations
 - Migration `20261213000004_admin_only_orgs.sql`: `can_create_organization()` (Super Admin/Business Owner somewhere, or listed in `private.platform_admins`); `create_organization` refuses everyone else; creators become Super Admin (existing creators upgraded) so they can onboard other admins.
 - UI: "+ New organization", Settings button and /organizations/new only for admins; onboarding shows "Waiting for an invitation" to everyone else. Signup lands on /overview; pending invitations are also accepted on login (`20261213000003`).
+- Reps no longer see admin surfaces: Settings (needs org/workspace/offer/audit permission), Team Management (members.manage or teams.manage), Overview org counts and build status (org.manage). Reps get reminders + quick links.
 - Tests 75/75 (new `admin-orgs.test.ts`).
