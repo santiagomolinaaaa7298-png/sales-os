@@ -119,4 +119,4 @@
 **Verified**
 - `npm test` 79/79 (new `tests/db/calendars.test.ts`: validation, permissions, offer access, slot removal after booking, round-robin uses both closers, anon booking creates contact + attribution + event, duplicate/private links refused). typecheck, lint, build pass.
 
-**Pending:** apply migration in production; live E2E.
+- Migration applied in production; live E2E 14/14 (availability, permissions, anon slots/booking, round-robin assignment, in-app booking, private link hidden).
