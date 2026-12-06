@@ -18,8 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /** Public booking page. Anonymous visitors only ever see start times, never reps or other bookings. */
-export default async function BookPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BookPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ ref?: string }> }) {
   const { slug } = await params;
+  const { ref } = await searchParams;
   const info = await load(slug);
   if (!info) notFound();
   return (
@@ -30,7 +31,7 @@ export default async function BookPage({ params }: { params: Promise<{ slug: str
         <p className="text-sm text-muted-foreground">{info.duration_minutes} min · {info.offer}</p>
         {info.description && <p className="whitespace-pre-line pt-2 text-sm">{info.description}</p>}
       </header>
-      <BookingWidget slug={slug} maxDays={info.max_days_ahead} />
+      <BookingWidget slug={slug} maxDays={info.max_days_ahead} refCode={typeof ref === "string" ? ref.slice(0, 8) : undefined} />
     </main>
   );
 }

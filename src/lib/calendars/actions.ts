@@ -102,7 +102,7 @@ export async function publicSlots(s: string, from: string, to: string): Promise<
 
 export type BookResult = { ok: true; starts_at: string; ends_at: string; meeting_url: string | null } | { ok: false; error: string };
 
-export async function publicBook(s: string, input: { starts_at: string; name: string; email: string; phone: string; notes: string; timezone: string; website: string }): Promise<BookResult> {
+export async function publicBook(s: string, input: { starts_at: string; name: string; email: string; phone: string; notes: string; timezone: string; website: string; ref?: string }): Promise<BookResult> {
   if (input.website) return fail("Booking failed") as BookResult;          // honeypot field, invisible to people
   const p = z.object({
     starts_at: iso, name: z.string().trim().min(1, "Please enter your name").max(160),
@@ -112,8 +112,9 @@ export async function publicBook(s: string, input: { starts_at: string; name: st
   if (!slug.safeParse(s).success) return fail("This booking link is not available") as BookResult;
   if (!p.success) return zodFail(p.error) as BookResult;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("public_book", {
-    p_slug: s, p_starts_at: p.data.starts_at, p_name: p.data.name, p_email: p.data.email,
+  const ref = /^[a-z0-9]{8}$/.test(input.ref ?? "") ? input.ref : null;
+  const { data, error } = await supabase.rpc("public_book_ref", {
+    p_ref: ref, p_slug: s, p_starts_at: p.data.starts_at, p_name: p.data.name, p_email: p.data.email,
     p_phone: p.data.phone || null, p_notes: p.data.notes.trim() || null, p_timezone: p.data.timezone || null,
   });
   if (error) return dbFail(error) as BookResult;

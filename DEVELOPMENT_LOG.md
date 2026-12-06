@@ -127,3 +127,9 @@
 - Tests 82/82 (new `lead-sources.test.ts`). typecheck/lint/build pass. Live E2E after the SQL is applied.
 - Live E2E found that an update carrying only the GHL id (no email/phone) was rejected → fix `20261216000002_lead_sources_fix.sql` (reject only unmatched leads without email/phone); test updated.
 - Fix applied; live E2E 10/10: create, dedupe by GHL id (id-only update), reject without email/phone, bad/disabled token 404, one deal, log, anon cannot list sources.
+
+## 2026-12-17 — Setter booking links + simplified Sales menu
+- GoHighLevel stays the system for leads/pipeline/messaging; Sales OS takes over from the booked call. Sidebar/palette hide Contacts, Opportunities, Pipelines, Follow-ups, Tasks (`hidden` in the module registry; routes still work from links, e.g. appointment → contact).
+- Migration `20261217000001_setter_booking_links.sql`: `booking_refs` (one random 8-char code per setter per org), `my_booking_ref`, `public_book_ref` (books via `public_book`, then credits the ref's setter on appointment, deal, and contact if unset; unknown/foreign refs book without credit).
+- `/book/<slug>?ref=<code>`; setters see their personal link on /calendars.
+- Tests 83/83 (new setter-link test). typecheck/lint/build pass.

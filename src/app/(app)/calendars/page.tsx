@@ -26,6 +26,8 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
     supabase.from("rep_schedules").select("user_id, timezone").eq("organization_id", ctx.org.id),
     supabase.from("availability_windows").select("user_id, weekday, start_time, end_time").eq("organization_id", ctx.org.id).order("start_time"),
   ]);
+  const isSetter = ctx.org.role === "setter" || ctx.org.role === "sdr";
+  const myRef = isSetter ? ((await supabase.rpc("my_booking_ref", { p_org: ctx.org.id })).data as string | null) : null;
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const offerName = new Map(offers.map((o) => [o.id, o.name]));
@@ -69,7 +71,7 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
               description={manage ? "Create one to pool closers, share a booking link and let setters book into free slots." : "A manager hasn't created a calendar for your offers yet."} /></div>
           ) : (cals ?? []).map((c) => {
             const ms = (cms ?? []).filter((m) => m.calendar_id === c.id).map((m) => m.user_id);
-            const url = `${origin}/book/${c.slug}`;
+            const url = `${origin}/book/${c.slug}${myRef ? `?ref=${myRef}` : ""}`;
             return (
               <div key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm">
                 <div className="min-w-56 flex-1">
@@ -78,6 +80,7 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
                   <div className="text-xs text-muted-foreground">
                     {offerName.get(c.offer_id) ?? "Offer"} · {c.duration_minutes} min · {ms.length} closer{ms.length === 1 ? "" : "s"}: {ms.map((u) => nameOf(members, u)).join(", ")}
                   </div>
+                  {c.is_public && c.active && myRef && <div className="text-xs text-muted-foreground">Your personal link — calls booked through it count as your sets:</div>}
                   {c.is_public && c.active && <a href={url} target="_blank" rel="noreferrer" className="break-all text-xs text-primary hover:underline">{url}</a>}
                 </div>
                 {c.is_public && c.active && <CopyLink url={url} />}

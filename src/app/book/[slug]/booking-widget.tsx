@@ -5,7 +5,7 @@ import { SlotPicker } from "@/components/calendar/slot-picker";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 
-export function BookingWidget({ slug, maxDays }: { slug: string; maxDays: number }) {
+export function BookingWidget({ slug, maxDays, refCode }: { slug: string; maxDays: number; refCode?: string }) {
   const [slot, setSlot] = useState<string | null>(null);
   const [done, setDone] = useState<Extract<BookResult, { ok: true }> | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +35,7 @@ export function BookingWidget({ slug, maxDays }: { slug: string; maxDays: number
           const v = (k: string) => String(fd.get(k) ?? "");
           start(async () => {
             const r = await publicBook(slug, { starts_at: slot, name: v("name"), email: v("email"), phone: v("phone"), notes: v("notes"),
-              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, website: v("website") });
+              timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, website: v("website"), ref: refCode });
             if (r.ok) setDone(r);
             else { setError(r.error); if (/no longer available/.test(r.error)) { setSlot(null); setKey(key + 1); } }
           });

@@ -105,3 +105,25 @@ describe("public booking link", () => {
     await expect(one(null, "select public.public_book($1,$2,'X',$3)", [slug, slots[4].t, `o-${s}@x.dev`])).rejects.toThrow(/not available/);
   });
 });
+
+describe("setter booking links", () => {
+  it("setter gets a personal ref; booking through it credits the setter", async () => {
+    await expect(one(c1, "select public.my_booking_ref($1) r", [org])).rejects.toThrow(/Only setters/);
+    const { r: code } = await one<{ r: string }>(setter, "select public.my_booking_ref($1) r", [org]);
+    expect(code).toMatch(/^[a-z0-9]{8}$/);
+    expect((await one<{ r: string }>(setter, "select public.my_booking_ref($1) r", [org])).r).toBe(code);   // stable
+    await one(owner, "select public.save_calendar($1,$2,$3,'Discovery',$4,30,30,0,0,14,null,null,true,true,$5)", [org, cal, offer, slug, [c1, c2]]);
+    const slots = await q<{ t: Date }>(null, "select t from public.public_calendar_slots($1,$2,$3) t", [slug, from(), to()]);
+    const st = slots[slots.length - 1].t;
+    const { r } = await one<{ r: { setter_credited?: boolean } }>(null,
+      "select public.public_book_ref($1,$2,'Ref Lead',$3,null,null,null,$4) r", [slug, st, `ref-${s}@t.dev`, code]);
+    expect(r.setter_credited).toBe(true);
+    const ap = (await pool.query("select a.setter_id, o.setter_id os, c.setter_id cs from appointments a join opportunities o on o.id=a.opportunity_id join contacts c on c.id=a.contact_id where a.starts_at=$1 and c.email=$2", [st, `ref-${s}@t.dev`])).rows[0];
+    expect(ap).toEqual({ setter_id: setter, os: setter, cs: setter });
+    // unknown ref still books, just without credit
+    const st2 = slots[slots.length - 2].t;
+    const { r: r2 } = await one<{ r: Record<string, unknown> }>(null, "select public.public_book_ref($1,$2,'No Ref',$3,null,null,null,'zzzzzzzz') r", [slug, st2, `noref-${s}@t.dev`]);
+    expect(r2.setter_credited).toBeUndefined();
+  });
+});
+
