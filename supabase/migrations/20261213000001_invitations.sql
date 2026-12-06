@@ -24,7 +24,7 @@ create index if not exists org_invitations_email_idx on public.organization_invi
 alter table public.organization_invitations enable row level security;
 drop policy if exists org_invitations_select on public.organization_invitations;
 create policy org_invitations_select on public.organization_invitations for select to authenticated
-  using (public.has_permission(organization_id, 'members.read'));
+  using (public.has_permission(organization_id, 'members.manage'));
 revoke all on public.organization_invitations from anon, authenticated;
 grant select on public.organization_invitations to authenticated;
 

@@ -45,6 +45,7 @@ describe("invitations", () => {
 
   it("enforces permission and rank; revoked invitations never activate", async () => {
     await expect(one(mgr, "select public.invite_member($1,'y@t.dev','closer')", [org])).rejects.toThrow(/permission/);
+    expect(await asUser(mgr, async (c) => (await c.query("select * from organization_invitations")).rows)).toEqual([]);
     await expect(one(mgr, "select public.invite_member($1,'y@t.dev','closer')", [other])).rejects.toThrow(/permission/);
     await expect(one(owner, "select public.invite_member($1,'not-an-email','closer')", [org])).rejects.toThrow(/valid email/);
     await one(owner, "select public.invite_member($1,$2,'closer')", [org, `late-${s}@t.dev`]);
