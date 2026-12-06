@@ -15,7 +15,7 @@ Date attribution: appointment metrics use `appointments.starts_at` in the org ti
 | Offers made | shows with outcome ∈ {won, lost, follow_up} |
 | Closed won / lost / Follow-ups | shows with that outcome |
 | Close rate | closed won ÷ shows |
-| Qualified close rate | closed won ÷ qualified shows |
+| Qualified close rate | closed won among qualified shows ÷ qualified shows |
 | Contracted revenue | Σ contract_value of won outcomes |
 | Cash collected | Σ verified payment transactions − refunds − chargebacks (reported-unverified shown separately) |
 | AOV | contracted revenue ÷ closed won |

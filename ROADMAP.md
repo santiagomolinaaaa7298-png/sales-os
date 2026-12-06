@@ -23,17 +23,24 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | UI: Contacts (search, create, detail, timeline, notes, attribution), Pipeline Kanban (drag & drop, optimistic, realtime), Opportunities, Appointments (pending outcomes, book/cancel/reschedule), post-call report form, Tasks, Follow-ups | ✅ | typecheck/lint/build pass; live E2E against production Supabase (16 checks incl. 3 concurrent same-key reports → 1 outcome) |
 | Calendars/round-robin | ⏳ | Phase 5 (ADR-014) |
 
-## Phase 2b — Operations tooling 🟡 (2026-12-08)
+## Phase 2b — Operations tooling ✅ (2026-12-08)
 | Deliverable | Status | Verification |
 |---|---|---|
-| Pipeline editor: rename, add custom stages, reorder, delete custom stages (deals moved first) | 🟡 | migration `20261208000001`; DB tests; live pending migration |
+| Pipeline editor: rename, add custom stages, reorder, delete custom stages (deals moved first) | ✅ | migration `20261208000001`; DB tests; live E2E 8/8 |
 | CSV import (≤2,000 rows, dedupe, per-row errors, team mapping by email) via `import_contacts` → `create_contact` | 🟡 | DB + parser unit tests |
 | CSV export (RLS-scoped, formula-injection safe) | 🟡 | parser unit tests; build |
 | In-app reminders: unreported calls, calls in next 24 h, overdue/due tasks; topbar badge | 🟡 | derived live from tables (no stored state); build |
 | Email/push reminders | ⏳ | needs an email provider — Phase 5 |
 
-## Phase 3 — Analytics ⏳
-Metric views per METRICS_DICTIONARY.md, rep/manager/marketing dashboards (Recharts), commercial-cycle filters, leaderboards (Realtime), automated report snapshots + manager comments.
+## Phase 3 — Analytics 🟡 (2026-12-09)
+| Deliverable | Status | Verification |
+|---|---|---|
+| `sales_metrics` (SECURITY INVOKER → RLS-scoped), grouped by closer/setter/offer/source/day, formulas per METRICS_DICTIONARY | 🟡 | migration `20261209000001`; 6 DB tests (formulas, grouping, RLS scoping, null on /0); live pending migration |
+| `period_bounds`: today/7d/30d/commercial cycle in org timezone | 🟡 | DB test (cycle day 15, America/Bogota) |
+| `leaderboard` (aggregates only, members only, offer-scoped) | 🟡 | DB test |
+| UI: My Dashboard, Sales Analytics (KPIs, daily trend, breakdown), Marketing Analytics (funnel by first-touch source, data-quality flag), Leaderboards (Realtime) | 🟡 | typecheck/lint/build |
+| CPL / CAC / ROAS | ⏳ | needs ad spend (Phase 5 integrations) — shown as "missing" |
+| Report snapshots + manager comments | ⏳ | Phase 3b |
 ## Phase 4 — Financial ⏳
 Products, transactions & verification, payment plans, versioned commission rules, commission lifecycle, refunds/chargebacks/clawbacks.
 ## Phase 5 — Integrations & Automations ⏳

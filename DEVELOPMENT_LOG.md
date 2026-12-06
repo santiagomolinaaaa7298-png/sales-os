@@ -45,3 +45,17 @@
 
 **Pending**
 - Apply the migration in Supabase, merge to `main`, live check.
+
+## 2026-12-08 — Phase 2b live
+- Migration applied in production; `main` deployed (READY). Live E2E: 8/8 checks pass.
+
+## 2026-12-09 — Phase 3 Analytics
+**Done**
+- Migration `20261209000001_analytics.sql`: `period_bounds`, `sales_metrics`, `leaderboard`, indexes.
+- UI: /my-dashboard, /sales-analytics, /marketing-analytics, /leaderboards (all live in nav). Reports stays planned (Phase 3b).
+
+**Verified**
+- `npm test`: 49 pass (6 new analytics DB tests, 2 format unit). typecheck, lint, build pass.
+
+**Pending**
+- Apply the migration in Supabase, merge to `main`, live check.
