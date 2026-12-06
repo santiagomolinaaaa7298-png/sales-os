@@ -2,6 +2,7 @@
 import { useTransition } from "react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Bell, LogOut, Moon, Sun } from "lucide-react";
 import type { NavModule } from "@/lib/navigation";
 import type { OrgSummary } from "@/lib/auth/context";
@@ -14,11 +15,18 @@ import { CommandPalette } from "./command-palette";
 export function Topbar({ orgs, org, email, modules, reminders = null }: { orgs: OrgSummary[]; org: OrgSummary; email: string; modules: NavModule[]; reminders?: number | null }) {
   const { resolvedTheme, setTheme } = useTheme();
   const [pending, start] = useTransition();
+  const router = useRouter();
+  const pathname = usePathname();
   return (
     <header className="flex h-12 items-center gap-3 border-b border-border px-4">
-      <Select aria-label="Organization" value={org.id} disabled={pending || orgs.length < 2}
-        onChange={(e) => start(() => switchOrganization(e.target.value))} className="max-w-56">
+      <Select aria-label="Organization" value={org.id} disabled={pending}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === "__new") { e.target.value = org.id; router.push("/organizations/new"); return; }
+          start(() => switchOrganization(v, pathname));
+        }} className="max-w-56">
         {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        <option value="__new">+ New organization…</option>
       </Select>
       <span className="hidden text-xs text-muted-foreground sm:inline">{ROLE_LABELS[org.role]}</span>
       <div className="ml-auto flex items-center gap-2">

@@ -17,7 +17,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const ctx = await getAppContext();
   const supabase = await createClient();
-  const { data: c } = await supabase.from("contacts").select("*").eq("id", id).maybeSingle();
+  const { data: c } = await supabase.from("contacts").select("*").eq("id", id).eq("organization_id", ctx.org.id).maybeSingle();
   if (!c) notFound();
 
   const [members, { data: opps }, { data: appts }, { data: activity }, { data: attribution }, { data: tasks }] = await Promise.all([

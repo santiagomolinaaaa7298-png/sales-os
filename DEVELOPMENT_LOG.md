@@ -92,3 +92,11 @@
 
 ## 2026-12-12 — Phase 5a live
 - SQL applied (RLS also enabled on private.integration_secrets); Vercel READY. Live E2E 11/11: URL validation, RBAC, secret table unreadable, rule fan-out, pg_cron+pg_net delivered real requests (HTTP 200 → sent; HTTP 500 → pending retry with error recorded).
+
+## 2026-12-13 — Multi-organization operation
+- No migration: tenancy was already per `organization_id` (RLS + RPC permission checks per org). This update makes it usable for one owner running several businesses.
+- New `/organizations/new` (also "+ New organization…" in the topbar switcher) and a "Your organizations" card in Settings (role per org, Switch).
+- Switching organization now lands on the same module's root, dropping ids/filters that belonged to the previous org.
+- Detail pages (contact, call report) and report snapshots/comments are now scoped to the active org (404 otherwise), so a link from another business never renders inside the current one.
+- Team Management is titled with the active org; "Add member" can tick several of the actor's orgs — one independent membership per org, rank/permission checked per org by the DB.
+- Tests: `tests/db/multi-org.test.ts` (4) — full suite 68/68.

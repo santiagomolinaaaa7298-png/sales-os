@@ -6,7 +6,10 @@ import { Input, Label, Select } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
+import Link from "next/link";
+import { ROLE_LABELS } from "@/lib/auth/roles";
 import { OfferStatus } from "./offer-status";
+import { OrgSwitchButton } from "./org-switch";
 
 export default async function SettingsPage() {
   const ctx = await getAppContext();
@@ -26,7 +29,24 @@ export default async function SettingsPage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <PageHeader title="Settings" description="Organization, workspaces, offers and audit trail." />
+      <PageHeader title="Settings" description={`Organization, workspaces, offers and audit trail — ${ctx.org.name}.`} />
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <div><CardTitle>Your organizations</CardTitle>
+            <p className="text-xs text-muted-foreground">Each organization is fully isolated: data, team, roles and offer access never cross between them.</p></div>
+          <Link href="/organizations/new" className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90">New organization</Link>
+        </CardHeader>
+        <CardContent className="divide-y divide-border p-0">
+          {ctx.orgs.map((o) => (
+            <div key={o.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+              <span className="font-medium">{o.name}</span>
+              <Badge>{ROLE_LABELS[o.role]}</Badge>
+              <span className="ml-auto">{o.id === ctx.org.id ? <span className="text-xs text-muted-foreground">Active</span> : <OrgSwitchButton id={o.id} />}</span>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader><CardTitle>Organization</CardTitle></CardHeader>

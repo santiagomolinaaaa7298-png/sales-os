@@ -30,11 +30,15 @@ export async function createOrganization(_: ActionResult | null, fd: FormData): 
   redirect("/overview");
 }
 
-export async function switchOrganization(orgId: string) {
+/** Switches the active organization and lands on the same module's root:
+ *  ids and filters in the old URL belong to the previous organization. */
+export async function switchOrganization(orgId: string, pathname = "/overview") {
   const ctx = await getAppContext();
   if (!ctx.orgs.some((o) => o.id === orgId)) return;
   (await cookies()).set(ACTIVE_ORG_COOKIE, orgId, cookieOpts);
   revalidatePath("/", "layout");
+  const seg = /^\/([a-z-]+)/.exec(pathname)?.[1];
+  redirect(seg && seg !== "organizations" ? `/${seg}` : "/overview");
 }
 
 export async function updateOrganization(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -98,16 +102,28 @@ export async function setOfferStatus(offerId: string, status: "active" | "paused
 // ---- members ----
 const role = z.enum(ROLE_KEYS);
 
+/** Adds an existing user to one or more of the actor's organizations.
+ *  Each organization gets its own, independent membership; the DB checks
+ *  members.manage and role rank per organization. */
 export async function addMember(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const ctx = await getAppContext();
-  if (!ctx.permissions.has("members.manage")) return fail("You don't have permission to do that.");
-  const p = z.object({ email: z.string().email("Enter a valid email"), role }).safeParse(Object.fromEntries(fd));
+  const p = z.object({ email: z.string().email("Enter a valid email"), role })
+    .safeParse({ email: fd.get("email"), role: fd.get("role") });
   if (!p.success) return zodFail(p.error);
+  const picked = fd.getAll("orgs").map(String);
+  if (fd.get("org_picker") && !picked.length) return fail("Tick at least one organization.");
+  const targets = picked.length ? [...new Set(picked)] : [ctx.org.id];
+  if (targets.some((id) => !ctx.orgs.some((o) => o.id === id))) return fail("Unknown organization.");
   const supabase = await createClient();
-  const { error } = await supabase.rpc("add_member_by_email", { p_org: ctx.org.id, p_email: p.data.email, p_role: p.data.role });
-  if (error) return dbFail(error);
+  const done: string[] = [], failed: string[] = [];
+  for (const id of targets) {
+    const name = ctx.orgs.find((o) => o.id === id)!.name;
+    const { error } = await supabase.rpc("add_member_by_email", { p_org: id, p_email: p.data.email, p_role: p.data.role });
+    if (error) failed.push(`${name}: ${error.message}`); else done.push(name);
+  }
   revalidatePath("/team");
-  return { ok: true, message: "Member added" };
+  if (!done.length) return fail(failed.join(" · "));
+  return { ok: true, message: `Added to ${done.join(", ")}` + (failed.length ? ` — failed: ${failed.join(" · ")}` : "") };
 }
 
 export async function changeMemberRole(membershipId: string, newRole: string): Promise<ActionResult> {

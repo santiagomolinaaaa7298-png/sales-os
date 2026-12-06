@@ -20,6 +20,12 @@ export default async function TeamPage() {
     canManage ? supabase.from("offer_access").select("user_id, offer_id").eq("organization_id", ctx.org.id) : Promise.resolve({ data: [] }),
     supabase.from("roles").select("key, rank"),
   ]);
+  // Other organizations where the actor can also manage members (each membership stays independent).
+  const { data: managerRoles } = canManage && ctx.orgs.length > 1
+    ? await supabase.from("role_permissions").select("role_key").eq("permission_key", "members.manage")
+    : { data: [] as { role_key: string }[] };
+  const mgr = new Set((managerRoles ?? []).map((r) => r.role_key));
+  const otherOrgs = ctx.orgs.filter((o) => o.id !== ctx.org.id && mgr.has(o.role));
   if (error) throw new Error(error.message);
   const ids = (members ?? []).map((m) => m.user_id);
   const { data: profiles } = ids.length
@@ -32,18 +38,31 @@ export default async function TeamPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Team Management" description="Members, roles and offer access. Managers see every offer; other roles only offers granted here." />
+      <PageHeader title={`Team Management — ${ctx.org.name}`}
+        description="Members, roles and offer access for this organization only. Each organization has its own team: a person's role here gives no access to your other organizations." />
       {canManage && (
         <Card>
           <CardHeader><CardTitle>Add member</CardTitle>
-            <p className="text-xs text-muted-foreground">The person must have signed up first. Email invitations arrive in Phase 5.</p></CardHeader>
+            <p className="text-xs text-muted-foreground">The person must have signed up first. They get access to the organizations ticked below and nothing else.</p></CardHeader>
           <CardContent>
-            <ActionForm action={addMember} resetOnSuccess className="flex flex-wrap gap-2">
-              <Input name="email" type="email" placeholder="rep@company.com" required className="max-w-xs" aria-label="Email" />
-              <Select name="role" defaultValue="closer" aria-label="Role">
-                {grantable.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
-              </Select>
-              <SubmitButton pendingText="Adding…">Add</SubmitButton>
+            <ActionForm action={addMember} resetOnSuccess className="space-y-3">
+              <div className="flex flex-wrap gap-2">
+                <Input name="email" type="email" placeholder="rep@company.com" required className="max-w-xs" aria-label="Email" />
+                <Select name="role" defaultValue="closer" aria-label="Role">
+                  {grantable.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
+                </Select>
+                <SubmitButton pendingText="Adding…">Add</SubmitButton>
+              </div>
+              {otherOrgs.length > 0 && (
+                <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                  <legend className="mb-1 text-xs text-muted-foreground">Organizations</legend>
+                  <input type="hidden" name="org_picker" value="1" />
+                  <label className="flex items-center gap-1.5"><input type="checkbox" name="orgs" value={ctx.org.id} defaultChecked /> {ctx.org.name}</label>
+                  {otherOrgs.map((o) => (
+                    <label key={o.id} className="flex items-center gap-1.5"><input type="checkbox" name="orgs" value={o.id} /> {o.name}</label>
+                  ))}
+                </fieldset>
+              )}
             </ActionForm>
           </CardContent>
         </Card>

@@ -32,8 +32,8 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     .eq("organization_id", ctx.org.id).eq("period_type", type).order("period_start", { ascending: false }).limit(52);
   const selectedId = sp.id ?? list?.[0]?.id;
   const [{ data: snap }, { data: comments }, members, offers, currency] = await Promise.all([
-    selectedId ? supabase.from("report_snapshots").select("*").eq("id", selectedId).maybeSingle() : Promise.resolve({ data: null }),
-    selectedId ? supabase.from("report_comments").select("id, author_id, body, created_at").eq("report_id", selectedId).order("created_at") : Promise.resolve({ data: [] }),
+    selectedId ? supabase.from("report_snapshots").select("*").eq("id", selectedId).eq("organization_id", ctx.org.id).maybeSingle() : Promise.resolve({ data: null }),
+    selectedId ? supabase.from("report_comments").select("id, author_id, body, created_at").eq("report_id", selectedId).eq("organization_id", ctx.org.id).order("created_at") : Promise.resolve({ data: [] }),
     getMembers(ctx.org.id), getActiveOffers(ctx.org.id), getOrgCurrency(ctx.org.id),
   ]);
   const r = snap as Snap | null;

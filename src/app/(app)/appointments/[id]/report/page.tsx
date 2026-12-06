@@ -12,7 +12,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const ctx = await getAppContext();
   const supabase = await createClient();
-  const { data: a } = await supabase.from("appointments").select("id, contact_id, closer_id, starts_at, ends_at, status, offer_id").eq("id", id).maybeSingle();
+  const { data: a } = await supabase.from("appointments").select("id, contact_id, closer_id, starts_at, ends_at, status, offer_id").eq("id", id).eq("organization_id", ctx.org.id).maybeSingle();
   if (!a) notFound();
   if (!canReport(ctx, a.closer_id)) redirect("/appointments");
   if (a.status === "cancelled" || a.status === "rescheduled") redirect("/appointments");
