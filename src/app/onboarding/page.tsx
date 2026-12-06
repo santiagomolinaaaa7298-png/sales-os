@@ -9,11 +9,24 @@ export default async function Onboarding() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // Invited people land in their organization, never on "create one".
+  const { data: accepted } = await supabase.rpc("accept_my_invitations");
+  const { count } = await supabase.from("organization_memberships").select("id", { count: "exact", head: true })
+    .eq("user_id", user.id).eq("status", "active");
+  if (accepted || count) redirect("/overview");
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-md space-y-6">
+        <div className="rounded-lg border border-border p-4 text-sm">
+          <p className="font-medium">Joining a team?</p>
+          <p className="mt-1 text-muted-foreground">
+            You&apos;re signed in as <span className="text-foreground">{user.email}</span> and aren&apos;t a member of any organization yet.
+            Ask your manager to invite exactly this email from Team Management, then reload this page.
+            Don&apos;t create an organization below — that starts a separate, empty business.
+          </p>
+        </div>
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">Set up your organization</h1>
+          <h1 className="text-xl font-semibold">Or set up a new organization</h1>
           <p className="text-sm text-muted-foreground">
             You&apos;ll be its Business Owner. If a teammate already uses Sales OS, ask them to add you instead.
           </p>

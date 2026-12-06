@@ -55,4 +55,14 @@ describe("invitations", () => {
     expect(await roleIn(org, u)).toBeUndefined();
     expect(await asUser(u, async (c) => (await c.query("select * from organization_invitations")).rows)).toEqual([]);
   });
+
+  it("accept_my_invitations picks up an invite the trigger missed (confirmed email only)", async () => {
+    const u = await signUp(`miss-${s}@t.dev`, true);
+    await pool.query("insert into organization_invitations (organization_id, email, role_key) values ($1,$2,'setter')", [org, `miss-${s}@t.dev`]);
+    expect((await one<{ n: number }>(u, "select public.accept_my_invitations() n")).n).toBe(1);
+    expect(await roleIn(org, u)).toBe("setter");
+    const v = await signUp(`unconf-${s}@t.dev`, false);
+    await pool.query("insert into organization_invitations (organization_id, email, role_key) values ($1,$2,'setter')", [org, `unconf-${s}@t.dev`]);
+    expect((await one<{ n: number }>(v, "select public.accept_my_invitations() n")).n).toBe(0);
+  });
 });

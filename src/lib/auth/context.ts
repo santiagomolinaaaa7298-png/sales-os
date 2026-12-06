@@ -22,12 +22,18 @@ export const getAppContext = cache(async (): Promise<AppContext> => {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: memberships, error }, { data: profile }] = await Promise.all([
+  const load = () => Promise.all([
     supabase.from("organization_memberships")
       .select("role_key, organizations(id, name, slug)")
       .eq("user_id", user.id).eq("status", "active"),
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
   ]);
+  let [{ data: memberships, error }, { data: profile }] = await load();
+  // No organization yet: pick up any pending invitation for this (confirmed) email.
+  if (!error && !memberships?.length) {
+    const { data: n } = await supabase.rpc("accept_my_invitations");
+    if (n) [{ data: memberships, error }, { data: profile }] = await load();
+  }
   if (error) throw new Error(`Failed to load memberships: ${error.message}`);
 
   const orgs: OrgSummary[] = (memberships ?? []).flatMap((m) => {
