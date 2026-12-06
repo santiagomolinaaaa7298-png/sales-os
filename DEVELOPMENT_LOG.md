@@ -82,3 +82,6 @@
 - UI: Revenue (KPIs, verification queue, won deals → plans/payments, installments, refunds) and Commissions (totals by status, approve/pay, rates editor).
 - Tests: 8 new DB tests; full suite 61/61. Live E2E after the SQL is applied.
 
+
+## 2026-12-11 — Phase 4 live
+- SQL applied in production; Vercel deployment READY. Live E2E 18/18: report → unverified tx + estimated commission, RBAC on verify/rules, verify, payment plan, idempotent installment payment, approve → paid, refund clawback (−50), revenue_summary totals, outsider isolation, direct inserts blocked.
