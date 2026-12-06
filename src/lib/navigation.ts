@@ -31,8 +31,8 @@ export const MODULES: NavModule[] = [
   { slug: "revenue", label: "Revenue", icon: "DollarSign", group: "Finance", anyOf: ["revenue.read"], status: "live", phase: 4, description: "Contracted vs collected revenue." },
   { slug: "commissions", label: "Commissions", icon: "Percent", group: "Finance", anyOf: ["commissions.read_all", "commissions.read_own"], status: "live", phase: 4, description: "Estimated, approved and paid commissions." },
   { slug: "team", label: "Team Management", icon: "UserCog", group: "Organization", anyOf: ["members.read"], status: "live", phase: 1, description: "Members, roles and offer access." },
-  { slug: "automations", label: "Automations", icon: "Workflow", group: "Organization", anyOf: ["automations.manage"], status: "planned", phase: 5, description: "Rules triggered by domain events." },
-  { slug: "integrations", label: "Integrations", icon: "Plug", group: "Organization", anyOf: ["integrations.manage"], status: "planned", phase: 5, description: "Ads, calendars, payments, messaging." },
+  { slug: "automations", label: "Automations", icon: "Workflow", group: "Organization", anyOf: ["automations.manage"], status: "live", phase: 5, description: "Rules triggered by domain events." },
+  { slug: "integrations", label: "Integrations", icon: "Plug", group: "Organization", anyOf: ["integrations.manage"], status: "live", phase: 5, description: "Ads, calendars, payments, messaging." },
   { slug: "settings", label: "Settings", icon: "Settings", group: "Organization", anyOf: [], status: "live", phase: 1, description: "Organization, workspaces, offers and audit log." },
 ];
 

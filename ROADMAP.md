@@ -60,8 +60,15 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | `revenue_summary` (RLS-scoped): contracted, verified, unverified, refunds, chargebacks, net, collection rate, overdue | ✅ | DB test |
 | UI: /revenue, /commissions | 🟡 | typecheck/lint/build; deployed READY; not clicked through logged-in |
 | Product catalog, tiered/fixed commissions, provider sync (Stripe/Hotmart) | ⏳ | product catalog + tiers later; provider sync in Phase 5 |
-## Phase 5 — Integrations & Automations ⏳
-Outbox worker, adapters (Slack, Discord, email, webhooks first; then Meta/Google Ads, Google Calendar, Zoom, Stripe, Hotmart…), signed inbound webhooks, automation rules, email invitations.
+## Phase 5a — Outbox delivery, integrations, automations 🟡 (2026-12-12)
+| Deliverable | Status | Verification |
+|---|---|---|
+| Outbox worker inside Postgres: `domain_events` → `deliveries` fan-out trigger; `dispatch_deliveries()` via pg_cron (every minute) + pg_net; retries with backoff (5 attempts), manual retry | 🟡 | migration `20261212000001`; DB tests with a pg_net shim; live E2E pending |
+| Integrations: Slack incoming webhook, Discord webhook, generic webhook signed with HMAC-SHA256 (timestamp + body); URLs stored in `private.integration_secrets` (no client access); SSRF guard for private hosts; test message | 🟡 | DB tests |
+| Automation rules: event → destination, key = value conditions, versioned, enable/disable | 🟡 | DB tests |
+| UI: /integrations (destinations, delivery log), /automations (rules) | 🟡 | typecheck/lint/build |
+## Phase 5b — Provider integrations ⏳
+Email (reminders, invitations, report delivery) needs an email provider account (e.g. Resend); Stripe/Hotmart inbound payment webhooks need the provider's signing secret; Google Calendar/Zoom/Meta/Google Ads need OAuth apps. Each requires the owner's account — not simulated.
 ## Phase 6 — Production readiness ⏳
 Load/perf, security review, Playwright E2E in CI, Sentry, backup restore drill, docs.
 

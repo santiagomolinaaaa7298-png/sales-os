@@ -85,3 +85,7 @@
 
 ## 2026-12-11 — Phase 4 live
 - SQL applied in production; Vercel deployment READY. Live E2E 18/18: report → unverified tx + estimated commission, RBAC on verify/rules, verify, payment plan, idempotent installment payment, approve → paid, refund clawback (−50), revenue_summary totals, outsider isolation, direct inserts blocked.
+
+## 2026-12-12 — Phase 5a: outbox delivery, integrations, automations
+- Migration `20261212000001_integrations.sql` (enables pg_net/pg_cron, schedules `salesos-dispatch`). Tables integrations, automation_rules, deliveries; private.integration_secrets. RPCs create_integration, set_integration_status, delete_integration, test_integration, save_automation_rule, delete_automation_rule, retry_delivery.
+- UI: /integrations, /automations (modules now live). Tests 64/64 (3 new, pg_net shim in supabase_shim.sql).
