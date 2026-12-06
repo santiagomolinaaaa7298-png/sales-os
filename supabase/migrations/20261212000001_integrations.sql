@@ -38,6 +38,7 @@ create table if not exists private.integration_secrets (
   url              text not null,
   signing_secret   text not null
 );
+alter table private.integration_secrets enable row level security;   -- no policies: clients can never read it
 
 create table if not exists public.automation_rules (
   id               uuid primary key default gen_random_uuid(),
