@@ -120,3 +120,10 @@
 - `npm test` 79/79 (new `tests/db/calendars.test.ts`: validation, permissions, offer access, slot removal after booking, round-robin uses both closers, anon booking creates contact + attribution + event, duplicate/private links refused). typecheck, lint, build pass.
 
 - Migration applied in production; live E2E 14/14 (availability, permissions, anon slots/booking, round-robin assignment, in-app booking, private link hidden).
+
+## 2026-12-15 — Google Calendar sync
+**Done**
+- Migration `20261215000001_google_calendar.sql`, `/api/google/connect|callback`, Google Calendar card on `/calendars` (status, connect/reconnect/disconnect, retry failed, recent sync rows).
+**Verified**
+- DB tests (81/81): unconfigured refusal, redirect allowlist, state single-use and user-bound, code exchange payload, email from id_token, token response wiped, secrets unreadable, event create/delete payloads, 401 → refresh → retry, disconnect revokes and stops queueing. typecheck/lint/build pass.
+**Blocked:** live E2E needs the owner's Google OAuth client (inserted via SQL into `private.google_oauth_app`).

@@ -23,3 +23,5 @@ create table if not exists net.http_request_queue (id bigserial primary key, url
 create table if not exists net._http_response (id bigint primary key, status_code int, content text, error_msg text, timed_out boolean, created timestamptz default now());
 create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
 returns bigint language sql as $$ insert into net.http_request_queue (url, body, headers) values (url, body, headers) returning id $$;
+create or replace function net.http_delete(url text, params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds int default 5000)
+returns bigint language sql as $$ insert into net.http_request_queue (url, body, headers) values (url, jsonb_build_object('method','DELETE'), headers) returning id $$;
