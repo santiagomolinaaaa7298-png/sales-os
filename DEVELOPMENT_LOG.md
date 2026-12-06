@@ -16,3 +16,18 @@
 - Live E2E with real Supabase Auth (Docker images blocked in container). Checklist once a project exists: sign up → onboarding → org created → add 2nd user → change role → suspend → offer access → switch org → audit log shows entries → closer account sees reduced sidebar.
 
 **Next:** Phase 2 migration (contacts → appointments → call_outcomes) + `submit_post_call_report` RPC with idempotency tests first.
+
+## 2026-12-06 — Phase 1 live + deploy
+- Migration applied to the production Supabase project; signup → onboarding → overview → team → settings verified live (supabase-js + Playwright).
+- GitHub repo + Vercel project. First deploy failed on `npm install` peer-dep conflict → `.npmrc legacy-peer-deps=true`; redeploy READY.
+
+## 2026-12-07 — Phase 2 Core Sales Operations
+**Done**
+- Migration `20261207000001_sales_core.sql` (see ROADMAP Phase 2 and ADR-011…014).
+- UI: contacts, contact detail, pipeline kanban, opportunities, appointments, post-call report, tasks, follow-ups. Realtime refresh on appointments/tasks/opportunities.
+
+**Verified**
+- `npm test`: 33 pass (17 new Phase 2 DB tests). `typecheck`, `lint`, `build` pass.
+
+**Pending**
+- Apply the migration in Supabase (SQL editor), then live E2E: create contact → book call → (move it to the past) → report won/follow-up → kanban + tasks update.

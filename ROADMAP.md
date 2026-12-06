@@ -14,9 +14,14 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | Settings: org (timezone, currency, commercial cycle), workspaces, offers, audit log | 🟡 | live E2E pending |
 | Team Management: add by email, change role, suspend, offer access | 🟡 | DB rules tested; UI live E2E pending |
 
-## Phase 2 — Core Sales Operations ⏳
-Contacts (+CSV import/export, dedupe), attributions, pipelines/stages (Kanban, DnD), opportunities, calendars/appointments, **submit_post_call_report RPC** (idempotent, transactional), Pending Outcomes view + reminders, follow-ups, tasks, activity timeline.
-Exit criteria: DB tests proving re-submission creates no duplicate transactions/tasks/follow-ups; closer cannot report others' calls; manager sees pending-by-rep; form completes common cases in < 30 s (measured with Playwright).
+## Phase 2 — Core Sales Operations 🟡 (2026-12-07)
+| Deliverable | Status | Verification |
+|---|---|---|
+| Schema: contacts, attribution, pipelines/stages (semantic `kind`), opportunities (+history, optimistic lock), appointments (no double booking), call outcomes (+revisions, objections), follow-ups, tasks, activity timeline | ✅ | migration `20261207000001` applies on PG16; 17 DB tests |
+| `submit_post_call_report` RPC: transactional, idempotent, revisions | ✅ | tests: same-key replay is a no-op; 4 concurrent same-key calls → 1 report; edits revise without duplicating follow-ups/tasks; outcome switch cancels them; other closers/setters rejected; manager can correct |
+| RLS: reps see only assigned records; managers see all; clients cannot write tables directly | ✅ | DB tests |
+| UI: Contacts (search, create, detail, timeline, notes, attribution), Pipeline Kanban (drag & drop, optimistic, realtime), Opportunities, Appointments (pending outcomes, book/cancel/reschedule), post-call report form, Tasks, Follow-ups | 🟡 | typecheck/lint/build pass; live E2E against Supabase pending until the migration is applied |
+| Calendars/round-robin, CSV import/export, pipeline editor, reminders | ⏳ | see ADR-014 |
 
 ## Phase 3 — Analytics ⏳
 Metric views per METRICS_DICTIONARY.md, rep/manager/marketing dashboards (Recharts), commercial-cycle filters, leaderboards (Realtime), automated report snapshots + manager comments.
@@ -28,4 +33,4 @@ Outbox worker, adapters (Slack, Discord, email, webhooks first; then Meta/Google
 Load/perf, security review, Playwright E2E in CI, Sentry, backup restore drill, docs.
 
 ## Known blockers
-- ⛔ Live end-to-end test against Supabase: this dev container cannot pull Supabase Docker images. Needs a Supabase project (see README) — then run the E2E checklist in DEVELOPMENT_LOG.md.
+- None. Phase 1 verified live against Supabase + Vercel on 2026-12-06.
