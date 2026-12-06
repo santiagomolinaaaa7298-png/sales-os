@@ -40,7 +40,7 @@ An appointment is pending when `status = 'scheduled' and ends_at <= now()` (`v_p
 `submit_post_call_report(appointment, payload, key)` locks the appointment row, then looks the key up in `call_report_submissions`. Same key → stored response, no writes. New key on a reported call → revision (previous row snapshotted in `call_outcome_revisions`). Follow-ups/tasks are unique per `(call_outcome, kind)` and are re-derived on every revision (updated or cancelled), so retries and edits never duplicate. The form generates one key per form instance.
 
 ## ADR-014 Deferred from the Phase 2 design
-- `calendars` (availability, round-robin, public booking links): calls are booked per closer from the contact page; double booking is prevented by an exclusion constraint. Calendars land with Google Calendar sync (Phase 5).
+- `calendars` (availability, round-robin, public booking links): calls are booked per closer from the contact page; double booking is prevented by an exclusion constraint. Superseded 2026-12-14: calendars shipped without external sync (ADR-020). Google Calendar sync stays Phase 5.
 - Won calls store reported `contract_value` / `cash_collected` / `payment_type` on the outcome; `transactions` + payment plans + commission records arrive in Phase 4 and will be generated from these rows.
 - CSV import/export and custom pipeline/stage editing: pending (Phase 2b).
 
@@ -65,3 +65,6 @@ A report is `sales_metrics()` frozen in `report_snapshots` for the latest CLOSED
 
 ## ADR-019 — Outbox delivered from inside Postgres
 `dispatch_deliveries()` runs every minute under pg_cron and posts with pg_net, so delivery needs no service-role key and no external worker. A trigger on `domain_events` creates one `deliveries` row per matching enabled rule (unique per event × rule → no duplicates); the next run reads `net._http_response` (2xx → sent, else exponential backoff, 5 attempts → failed). Destination URLs are secrets and live in `private.integration_secrets` (schema revoked from client roles) — chosen over Supabase Vault for portability of local tests; move to Vault if encryption at rest per secret is required. Webhooks are signed: `X-SalesOS-Signature: sha256=hex(HMAC(secret, timestamp + "." + body))`, secret shown once. Private-network URLs are refused (SSRF).
+
+## ADR-020 Calendars without external sync
+Free slots are computed in SQL from rep weekly hours (in the rep's timezone) minus their scheduled/reported calls (+ calendar buffer), across all orgs (the no-double-booking constraint is per closer). Booking locks the calendar row and assigns the least-recently-assigned free closer. Public links are anon RPCs exposing start times only; a visitor can create a contact but never overwrite an existing one; limits: 1 upcoming call per email per calendar, 60 public bookings/hour per calendar, honeypot. No confirmation email until an email provider is configured.

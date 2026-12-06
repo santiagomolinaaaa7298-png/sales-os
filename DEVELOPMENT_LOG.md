@@ -110,3 +110,13 @@
 - UI: "+ New organization", Settings button and /organizations/new only for admins; onboarding shows "Waiting for an invitation" to everyone else. Signup lands on /overview; pending invitations are also accepted on login (`20261213000003`).
 - Reps no longer see admin surfaces: Settings (needs org/workspace/offer/audit permission), Team Management (members.manage or teams.manage), Overview org counts and build status (org.manage). Reps get reminders + quick links.
 - Tests 75/75 (new `admin-orgs.test.ts`).
+
+## 2026-12-14 — Calendars (Phase 2)
+**Done**
+- Migration `20261214000001_calendars.sql`: `calendars.manage` permission (super_admin, business_owner, sales_manager); availability tables; calendars + members; appointments.calendar_id/booked_via; slot engine; round-robin booking; public booking RPCs.
+- UI: `/calendars` (my availability editor, calendars list with copy link, team availability, managers edit any rep's hours), `/calendars/[id]` (create/edit/delete), contact page "Book from a calendar" slot picker, public `/book/[slug]`.
+
+**Verified**
+- `npm test` 79/79 (new `tests/db/calendars.test.ts`: validation, permissions, offer access, slot removal after booking, round-robin uses both closers, anon booking creates contact + attribution + event, duplicate/private links refused). typecheck, lint, build pass.
+
+**Pending:** apply migration in production; live E2E.

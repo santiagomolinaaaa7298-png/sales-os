@@ -11,6 +11,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle } from "@/components/ui
 import { DateTimeInput, LocalTime } from "@/components/ui/datetime";
 import { PageHeader } from "@/components/shell/page-header";
 import { apptState, StateBadge } from "../../appointments/state";
+import { CalendarBooker } from "@/components/calendar/calendar-booker";
 
 export default async function ContactPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,6 +29,10 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
     supabase.from("contact_attributions").select("*").eq("contact_id", id).order("captured_at"),
     supabase.from("tasks").select("id, title, due_at, status, assignee_id").eq("contact_id", id).eq("status", "open").order("due_at"),
   ]);
+  // calendars the viewer can book into (RLS: appointments.book + offer access)
+  const { data: calendars } = ctx.permissions.has("appointments.book")
+    ? await supabase.from("calendars").select("id, name, max_days_ahead").eq("organization_id", ctx.org.id).eq("active", true).order("name")
+    : { data: [] };
   const stageIds = [...new Set((opps ?? []).map((o) => o.stage_id))];
   const { data: stages } = stageIds.length ? await supabase.from("pipeline_stages").select("id, name").in("id", stageIds) : { data: [] };
   const stageName = new Map((stages ?? []).map((s) => [s.id, s.name]));
@@ -76,9 +81,15 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
                   </div>
                 );
               })}
+              {canBook && (calendars ?? []).length > 0 && (
+                <details className="rounded-md border border-border" open>
+                  <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium">Book from a calendar</summary>
+                  <CalendarBooker contactId={c.id} calendars={calendars!} />
+                </details>
+              )}
               {canBook && closers.length > 0 && (
                 <details className="rounded-md border border-border">
-                  <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium">Book a call</summary>
+                  <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium">{(calendars ?? []).length ? "Book manually (pick closer and time)" : "Book a call"}</summary>
                   <ActionForm action={bookAppointment} resetOnSuccess className="grid gap-3 p-3 sm:grid-cols-2">
                     <input type="hidden" name="contact" value={c.id} />
                     <div className="space-y-1"><Label htmlFor="closer">Closer</Label>
