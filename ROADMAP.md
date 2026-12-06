@@ -70,7 +70,7 @@ Legend: ✅ Implemented & tested · 🟡 Implemented, not fully verified · ⏳ 
 | Integrations: Slack incoming webhook, Discord webhook, generic webhook signed with HMAC-SHA256 (timestamp + body); URLs stored in `private.integration_secrets` (no client access); SSRF guard for private hosts; test message | ✅ webhook / 🟡 Slack·Discord | DB tests; live webhook delivery; Slack/Discord need a real channel URL |
 | Automation rules: event → destination, key = value conditions, versioned, enable/disable | ✅ | DB tests |
 | UI: /integrations (destinations, delivery log), /automations (rules) | 🟡 | typecheck/lint/build; deployed READY; not clicked through logged-in |
-| Inbound lead sources: GoHighLevel workflow webhook / generic JSON → contact + deal, dedupe by GHL id/email/phone | 🟡 | migration `20261216000001`; 3 DB tests; live E2E pending |
+| Inbound lead sources: GoHighLevel workflow webhook / generic JSON → contact + deal, dedupe by GHL id/email/phone | 🟡 | migration `20261216000001`; 3 DB tests; live E2E 10/10 (via the RPC; GHL side needs the owner's workflow) |
 ## Phase 5b — Provider integrations ⏳
 Email (reminders, invitations, report delivery) needs an email provider account (e.g. Resend); Stripe/Hotmart inbound payment webhooks need the provider's signing secret; Google Calendar/Zoom/Meta/Google Ads need OAuth apps. Each requires the owner's account — not simulated.
 ## Phase 6 — Production readiness ⏳

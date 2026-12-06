@@ -126,3 +126,4 @@
 - `POST /api/inbound/leads/<token>` (JSON or form-encoded, 64 KB cap). Integrations page: "Lead sources (inbound)" card with one-time URL, enable/disable/delete, recent received log.
 - Tests 82/82 (new `lead-sources.test.ts`). typecheck/lint/build pass. Live E2E after the SQL is applied.
 - Live E2E found that an update carrying only the GHL id (no email/phone) was rejected → fix `20261216000002_lead_sources_fix.sql` (reject only unmatched leads without email/phone); test updated.
+- Fix applied; live E2E 10/10: create, dedupe by GHL id (id-only update), reject without email/phone, bad/disabled token 404, one deal, log, anon cannot list sources.
