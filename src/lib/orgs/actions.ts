@@ -115,15 +115,29 @@ export async function addMember(_: ActionResult | null, fd: FormData): Promise<A
   const targets = picked.length ? [...new Set(picked)] : [ctx.org.id];
   if (targets.some((id) => !ctx.orgs.some((o) => o.id === id))) return fail("Unknown organization.");
   const supabase = await createClient();
-  const done: string[] = [], failed: string[] = [];
+  const added: string[] = [], invited: string[] = [], failed: string[] = [];
   for (const id of targets) {
     const name = ctx.orgs.find((o) => o.id === id)!.name;
-    const { error } = await supabase.rpc("add_member_by_email", { p_org: id, p_email: p.data.email, p_role: p.data.role });
-    if (error) failed.push(`${name}: ${error.message}`); else done.push(name);
+    const { data, error } = await supabase.rpc("invite_member", { p_org: id, p_email: p.data.email, p_role: p.data.role });
+    if (error) failed.push(`${name}: ${error.message}`); else (data === "added" ? added : invited).push(name);
   }
   revalidatePath("/team");
-  if (!done.length) return fail(failed.join(" · "));
-  return { ok: true, message: `Added to ${done.join(", ")}` + (failed.length ? ` — failed: ${failed.join(" · ")}` : "") };
+  if (!added.length && !invited.length) return fail(failed.join(" · "));
+  const parts = [
+    added.length ? `Added to ${added.join(", ")}` : "",
+    invited.length ? `Invitation saved for ${invited.join(", ")} — access activates when ${p.data.email} signs up and confirms the email` : "",
+    failed.length ? `failed: ${failed.join(" · ")}` : "",
+  ].filter(Boolean);
+  return { ok: true, message: parts.join(". ") };
+}
+
+export async function revokeInvitation(id: string): Promise<ActionResult> {
+  if (!z.string().uuid().safeParse(id).success) return fail("Invalid invitation");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("revoke_invitation", { p_id: id });
+  if (error) return dbFail(error);
+  revalidatePath("/team");
+  return { ok: true, message: "Invitation revoked" };
 }
 
 export async function changeMemberRole(membershipId: string, newRole: string): Promise<ActionResult> {

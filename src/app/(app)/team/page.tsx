@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/shell/page-header";
 import { MemberRow } from "./member-row";
+import { RevokeInvite } from "./revoke-invite";
 
 export default async function TeamPage() {
   const ctx = await requirePermission("members.read");
@@ -20,6 +21,8 @@ export default async function TeamPage() {
     canManage ? supabase.from("offer_access").select("user_id, offer_id").eq("organization_id", ctx.org.id) : Promise.resolve({ data: [] }),
     supabase.from("roles").select("key, rank"),
   ]);
+  const { data: invites } = await supabase.from("organization_invitations").select("id, email, role_key, created_at")
+    .eq("organization_id", ctx.org.id).eq("status", "pending").order("created_at", { ascending: false });
   // Other organizations where the actor can also manage members (each membership stays independent).
   const { data: managerRoles } = canManage && ctx.orgs.length > 1
     ? await supabase.from("role_permissions").select("role_key").eq("permission_key", "members.manage")
@@ -43,7 +46,7 @@ export default async function TeamPage() {
       {canManage && (
         <Card>
           <CardHeader><CardTitle>Add member</CardTitle>
-            <p className="text-xs text-muted-foreground">The person must have signed up first. They get access to the organizations ticked below and nothing else.</p></CardHeader>
+            <p className="text-xs text-muted-foreground">If the person has no account yet, an invitation is saved and activates when they sign up with this email. They get access to the organizations ticked below and nothing else.</p></CardHeader>
           <CardContent>
             <ActionForm action={addMember} resetOnSuccess className="space-y-3">
               <div className="flex flex-wrap gap-2">
@@ -64,6 +67,22 @@ export default async function TeamPage() {
                 </fieldset>
               )}
             </ActionForm>
+          </CardContent>
+        </Card>
+      )}
+      {(invites?.length ?? 0) > 0 && (
+        <Card>
+          <CardHeader><CardTitle>Pending invitations ({invites!.length})</CardTitle>
+            <p className="text-xs text-muted-foreground">Ask them to sign up at this app with exactly this email. Access starts once the email is confirmed.</p></CardHeader>
+          <CardContent className="divide-y divide-border p-0">
+            {invites!.map((i) => (
+              <div key={i.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
+                <span>{i.email}</span>
+                <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{ROLE_LABELS[i.role_key as RoleKey] ?? i.role_key}</span>
+                <span className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString()}</span>
+                {canManage && <span className="ml-auto"><RevokeInvite id={i.id} /></span>}
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}

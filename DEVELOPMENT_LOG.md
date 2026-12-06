@@ -100,3 +100,7 @@
 - Detail pages (contact, call report) and report snapshots/comments are now scoped to the active org (404 otherwise), so a link from another business never renders inside the current one.
 - Team Management is titled with the active org; "Add member" can tick several of the actor's orgs — one independent membership per org, rank/permission checked per org by the DB.
 - Tests: `tests/db/multi-org.test.ts` (4) — full suite 68/68.
+
+## 2026-12-13 — Member invitations
+- Migration `20261213000001_invitations.sql`: `organization_invitations`, RPCs `invite_member` (adds an existing user or stores a pending invite; checks members.manage + rank) and `revoke_invitation`; trigger on `auth.users` turns pending invites into memberships once the email is confirmed.
+- Team: "Add member" no longer fails for people without an account; pending invitations list with Revoke. Tests 71/71 (3 new).
