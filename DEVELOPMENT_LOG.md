@@ -133,3 +133,4 @@
 - Migration `20261217000001_setter_booking_links.sql`: `booking_refs` (one random 8-char code per setter per org), `my_booking_ref`, `public_book_ref` (books via `public_book`, then credits the ref's setter on appointment, deal, and contact if unset; unknown/foreign refs book without credit).
 - `/book/<slug>?ref=<code>`; setters see their personal link on /calendars.
 - Tests 83/83 (new setter-link test). typecheck/lint/build pass.
+- Applied in production; live E2E 7/7 (closer has no ref, setter ref stable, anon booking through ref credits the setter, setter sees the call).
