@@ -28,7 +28,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
           <SubmitButton className="w-full" pendingText="Please wait…">{isLogin ? "Sign in" : "Create account"}</SubmitButton>
         </ActionForm>
         <p className="text-center text-sm text-muted-foreground">
-          {isLogin ? <>No account? <Link className="text-foreground underline" href="/signup">Sign up</Link></>
+          {isLogin ? <>¿Nuevo integrante? <Link className="text-foreground underline" href="/signup">Recibe acceso aquí</Link></>
                    : <>Already have one? <Link className="text-foreground underline" href="/login">Sign in</Link></>}
         </p>
       </div>
