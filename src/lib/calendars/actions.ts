@@ -120,3 +120,25 @@ export async function publicBook(s: string, input: { starts_at: string; name: st
   if (error) return dbFail(error) as BookResult;
   return { ok: true, starts_at: data.starts_at, ends_at: data.ends_at, meeting_url: data.meeting_url ?? null };
 }
+
+export async function saveExternalBookingLink(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const ctx = await getAppContext();
+  const p = z.object({ name: z.string().trim().max(80), url: z.string().trim().url("Pega un link válido").startsWith("https://", "El link debe empezar con https://").max(600) })
+    .safeParse({ name: fd.get("name") ?? "", url: fd.get("url") ?? "" });
+  if (!p.success) return zodFail(p.error);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("save_external_booking_link", { p_org: ctx.org.id, p_name: p.data.name, p_url: p.data.url });
+  if (error) return dbFail(error);
+  revalidatePath("/calendars");
+  return { ok: true, message: "Link de agenda guardado" };
+}
+
+export async function deleteExternalBookingLink(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const id = uuid.safeParse(fd.get("id"));
+  if (!id.success) return fail("Link inválido");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_external_booking_link", { p_id: id.data });
+  if (error) return dbFail(error);
+  revalidatePath("/calendars");
+  return { ok: true, message: "Link eliminado" };
+}

@@ -12,7 +12,7 @@ import { CreateIntegrationForm } from "./create-form";
 
 type Integration = { id: string; kind: string; name: string; url_hint: string; status: string; created_at: string };
 type LeadSource = { id: string; name: string; kind: string; offer_id: string; token_hint: string; status: string; received_count: number; last_received_at: string | null };
-type Inbound = { id: number; source_id: string; result: string; contact_id: string | null; summary: string | null; error: string | null; received_at: string };
+type Inbound = { id: number; source_id: string; result: string; contact_id: string | null; summary: string | null; error: string | null; received_at: string; appointment_note: string | null };
 type Delivery = { id: string; integration_id: string; event_type: string; status: string; attempts: number; response_status: number | null; last_error: string | null; created_at: string };
 const KIND: Record<string, string> = { slack: "Slack", discord: "Discord", webhook: "Webhook" };
 const btn = "text-xs hover:underline";
@@ -34,7 +34,7 @@ export default async function Integrations() {
     supabase.from("deliveries").select("id, integration_id, event_type, status, attempts, response_status, last_error, created_at")
       .eq("organization_id", ctx.org.id).order("created_at", { ascending: false }).limit(50),
     supabase.from("lead_sources").select("id, name, kind, offer_id, token_hint, status, received_count, last_received_at").eq("organization_id", ctx.org.id).order("created_at"),
-    supabase.from("inbound_leads").select("id, source_id, result, contact_id, summary, error, received_at").eq("organization_id", ctx.org.id).order("received_at", { ascending: false }).limit(30),
+    supabase.from("inbound_leads").select("id, source_id, result, contact_id, summary, error, received_at, appointment_note").eq("organization_id", ctx.org.id).order("received_at", { ascending: false }).limit(30),
     getActiveOffers(ctx.org.id),
   ]);
   const sources = (srcs ?? []) as LeadSource[];
@@ -73,7 +73,7 @@ export default async function Integrations() {
                   <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-1.5 text-sm">
                     <span>{l.contact_id ? <Link href={`/contacts/${l.contact_id}`} className="hover:underline">{l.summary ?? "Lead"}</Link> : (l.summary ?? "Lead")}
                       <span className="text-muted-foreground"> · {sources.find((x) => x.id === l.source_id)?.name ?? "eliminada"} · <LocalTime iso={l.received_at} mode="relative" /></span></span>
-                    <span className={`text-xs ${l.result === "rejected" ? "text-destructive" : l.result === "created" ? "text-emerald-600" : "text-muted-foreground"}`}>{({ created: "creado", updated: "actualizado", rejected: "rechazado", duplicate: "duplicado" } as Record<string, string>)[l.result] ?? l.result}{l.error ? ` · ${l.error}` : ""}</span>
+                    <span className={`text-xs ${l.result === "rejected" ? "text-destructive" : l.result === "created" ? "text-emerald-600" : "text-muted-foreground"}`}>{({ created: "creado", updated: "actualizado", rejected: "rechazado", duplicate: "duplicado" } as Record<string, string>)[l.result] ?? l.result}{l.error ? ` · ${l.error}` : ""}{l.appointment_note ? ` · ${l.appointment_note}` : ""}</span>
                   </div>
                 ))}
               </div>

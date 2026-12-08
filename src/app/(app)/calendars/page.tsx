@@ -8,6 +8,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from "@/c
 import { PageHeader } from "@/components/shell/page-header";
 import { AvailabilityEditor, type Range } from "@/components/calendar/availability-editor";
 import { CopyLink } from "@/components/calendar/copy-link";
+import { ExternalBooking } from "@/components/calendar/external-booking";
 import { WeekBoard, type BoardAppt } from "@/components/calendar/week-board";
 
 const DAY = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
@@ -47,6 +48,7 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
   const week = weekParam && /^\d{4}-\d{2}-\d{2}$/.test(weekParam) && !isNaN(Date.parse(weekParam)) ? weekParam : new Date().toISOString().slice(0, 10);
   const anchor = new Date(`${week}T00:00:00Z`).getTime();
   const seeAll = ctx.permissions.has("appointments.read_all");
+  const { data: extLinks } = await supabase.from("external_booking_links").select("id, name, url").eq("organization_id", ctx.org.id).order("created_at");
   let q = supabase.from("appointments").select("id, contact_id, closer_id, setter_id, starts_at, ends_at, status, meeting_url")
     .eq("organization_id", ctx.org.id).gte("starts_at", new Date(anchor - 8 * 86400e3).toISOString())
     .lt("starts_at", new Date(anchor + 9 * 86400e3).toISOString()).order("starts_at").limit(1000);
@@ -72,6 +74,14 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
       <PageHeader title="Calendarios" description="Disponibilidad semanal por vendedor, calendarios round-robin y links públicos de agenda. Los horarios libres se calculan con la disponibilidad menos las llamadas agendadas.">
         {manage && <Link href="/calendars/new" className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Nuevo calendario</Link>}
       </PageHeader>
+
+      {(manage || (extLinks ?? []).length > 0) && (
+        <Card>
+          <CardHeader><CardTitle>Agendar cita (GHL)</CardTitle>
+            <p className="text-xs text-muted-foreground">Abre el calendario de GoHighLevel con tu código de setter. GHL avisa al CRM y la cita aparece aquí, asignada al closer.</p></CardHeader>
+          <CardContent><ExternalBooking links={extLinks ?? []} myRef={myRef} manage={manage} /></CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader><CardTitle>Llamadas agendadas</CardTitle>

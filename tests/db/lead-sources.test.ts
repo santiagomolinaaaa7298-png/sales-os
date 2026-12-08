@@ -66,3 +66,65 @@ describe("lead sources (GHL inbound)", () => {
     await one(owner, "select public.delete_lead_source($1)", [sourceId]);
   });
 });
+
+describe("GHL appointments via lead source", () => {
+  let tok: string, src: string, setter: string, code: string;
+  beforeAll(async () => {
+    const { r } = await one<{ r: { id: string; token: string } }>(owner, "select public.create_lead_source($1,$2,'GHL appts') r", [org, offer]);
+    tok = r.token; src = r.id;
+    setter = await createUser(`ls-setter-${s}@t.dev`);
+    await one(owner, "select public.add_member_by_email($1,$2,'setter')", [org, `ls-setter-${s}@t.dev`]);
+    code = (await one<{ c: string }>(setter, "select public.my_booking_ref($1) c", [org])).c;
+  });
+  const day = new Date(Date.now() + 3 * 86400e3).toISOString().slice(0, 10);
+  const base = (over: Record<string, unknown> = {}) => ({
+    contact_id: "ghl-appt-1", full_name: "Leo Paz", email: `leo-${s}@x.co`,
+    contact: { attributionSource: { utmContent: "set-" }, },
+    calendar: { appointmentId: "apt-1", startTime: `${day}T10:00:00`, endTime: `${day}T10:45:00`, selectedTimezone: "America/Bogota", status: "booked" },
+    user: { email: `ls-closer-${s}@t.dev` }, ...over,
+  });
+
+  it("creates the appointment with closer by email and setter by utm_content", async () => {
+    const p = base(); (p.contact as { attributionSource: { utmContent: string } }).attributionSource.utmContent = `set-${code}`;
+    const r = await ingest(p, tok) as unknown as { ok: boolean; appointment_id: string; appointment: string };
+    expect(r.ok).toBe(true);
+    expect(r.appointment).toMatch(/cita creada · set acreditado/);
+    const a = (await pool.query("select * from appointments where id=$1", [r.appointment_id])).rows[0];
+    expect(a).toMatchObject({ closer_id: closer, setter_id: setter, booked_via: "ghl", status: "scheduled" });
+    expect(new Date(a.starts_at).toISOString()).toBe(new Date(`${day}T15:00:00Z`).toISOString());
+    expect((new Date(a.ends_at).getTime() - new Date(a.starts_at).getTime()) / 60000).toBe(45);
+  });
+
+  it("reschedules in place, then cancels", async () => {
+    const p = base(); p.calendar.startTime = `${day}T12:00:00-05:00`; p.calendar.endTime = `${day}T13:00:00-05:00`;
+    const r = await ingest(p, tok) as unknown as { appointment_id: string; appointment: string };
+    expect(r.appointment).toBe("cita actualizada");
+    const n = (await pool.query("select count(*)::int n from appointments where contact_id=(select contact_id from appointments where id=$1)", [r.appointment_id])).rows[0].n;
+    expect(n).toBe(1);
+    expect(new Date((await pool.query("select starts_at from appointments where id=$1", [r.appointment_id])).rows[0].starts_at).toISOString())
+      .toBe(new Date(`${day}T17:00:00Z`).toISOString());
+    p.calendar.status = "cancelled";
+    const c = await ingest(p, tok) as unknown as { appointment: string };
+    expect(c.appointment).toBe("cita cancelada");
+    expect((await pool.query("select status from appointments where id=$1", [r.appointment_id])).rows[0].status).toBe("cancelled");
+  });
+
+  it("unknown closer keeps the contact but books nothing; plain leads unaffected", async () => {
+    const p = base({ contact_id: "ghl-appt-2", email: `zed-${s}@x.co`, user: { email: "nobody@x.co" } });
+    p.calendar.appointmentId = "apt-2";
+    const r = await ingest(p, tok) as unknown as { ok: boolean; appointment: string; appointment_id?: string };
+    expect(r.ok).toBe(true);
+    expect(r.appointment).toMatch(/closer no encontrado/);
+    expect(r.appointment_id ?? null).toBeNull();
+    const plain = await ingest({ email: `plain-${s}@x.co` }, tok) as unknown as Record<string, unknown>;
+    expect(plain.appointment).toBeUndefined();
+  });
+
+  it("only calendar managers manage external booking links; members can read", async () => {
+    await expect(one(closer, "select public.save_external_booking_link($1,'x','https://a.co')", [org])).rejects.toThrow(/permission/);
+    await expect(one(owner, "select public.save_external_booking_link($1,'x','http://a.co')", [org])).rejects.toThrow(/https/);
+    await one(owner, "select public.save_external_booking_link($1,'GHL','https://api.leadconnectorhq.com/widget/booking/abc')", [org]);
+    expect((await one<{ url: string }>(setter, "select url from external_booking_links where organization_id=$1", [org])).url).toMatch(/leadconnector/);
+    void src;
+  });
+});

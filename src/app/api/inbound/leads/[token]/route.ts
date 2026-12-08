@@ -24,7 +24,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     log(status, error.message);
     return NextResponse.json({ ok: false, error: status === 404 ? "Unknown or disabled lead source" : error.message }, { status });
   }
-  const r = data as { ok: boolean; result?: string; error?: string };
-  log(r.ok ? 200 : 422, r.ok ? `${r.result} (${req.headers.get("content-type") ?? "no content-type"})` : `${r.error} keys=${Object.keys(payload as object).slice(0, 25).join(",")}`);
+  const r = data as { ok: boolean; result?: string; error?: string; appointment?: string };
+  const keys = (o: unknown) => (o && typeof o === "object" ? Object.keys(o as object).slice(0, 25).join(",") : "");
+  const pl = payload as Record<string, unknown>;
+  log(r.ok ? 200 : 422, r.ok ? `${r.result}${r.appointment ? ` · ${r.appointment}` : ""} keys=${keys(pl)} calendar=${keys(pl.calendar)} user=${keys(pl.user)}` : `${r.error} keys=${Object.keys(payload as object).slice(0, 25).join(",")}`);
   return NextResponse.json(r, { status: r.ok ? 200 : 422 });
 }
