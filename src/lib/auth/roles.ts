@@ -7,8 +7,8 @@ export const ROLE_KEYS = [
 export type RoleKey = (typeof ROLE_KEYS)[number];
 
 export const ROLE_LABELS: Record<RoleKey, string> = {
-  super_admin: "Super Admin", business_owner: "Business Owner", sales_manager: "Sales Manager",
-  marketing_manager: "Marketing Manager", finance_manager: "Finance Manager",
+  super_admin: "Super Admin", business_owner: "Dueño del negocio", sales_manager: "Gerente de ventas",
+  marketing_manager: "Gerente de marketing", finance_manager: "Gerente de finanzas",
   closer: "Closer", setter: "Setter", sdr: "SDR",
 };
 

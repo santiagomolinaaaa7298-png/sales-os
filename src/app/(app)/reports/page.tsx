@@ -12,8 +12,8 @@ import { Kpis } from "@/components/analytics/kpis";
 import { MetricsTable } from "@/components/analytics/metrics-table";
 
 const TYPES = [
-  { key: "daily", label: "Daily" }, { key: "weekly", label: "Weekly" },
-  { key: "monthly", label: "Monthly" }, { key: "cycle", label: "Commercial cycle" },
+  { key: "daily", label: "Diario" }, { key: "weekly", label: "Semanal" },
+  { key: "monthly", label: "Mensual" }, { key: "cycle", label: "Ciclo comercial" },
 ] as const;
 type Snap = {
   id: string; period_type: string; period_start: string; period_end: string; label: string; version: number; generated_at: string;
@@ -37,38 +37,38 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
     getMembers(ctx.org.id), getActiveOffers(ctx.org.id), getOrgCurrency(ctx.org.id),
   ]);
   const r = snap as Snap | null;
-  const nameOf = (id: string) => (id === "none" ? "No setter" : members.find((m) => m.id === id)?.name ?? "Former member");
+  const nameOf = (id: string) => (id === "none" ? "Sin setter" : members.find((m) => m.id === id)?.name ?? "Ex integrante");
   const canComment = ctx.permissions.has("reports.comment");
-  const fmt = (s: string) => new Date(s).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  const fmt = (s: string) => new Date(s).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Reports" description="Frozen snapshots of each closed period, generated automatically. Later corrections only change a report when it is regenerated." />
-      {ensured.error && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">Could not generate new reports: {ensured.error.message}</div>}
+      <PageHeader title="Reportes" description="Snapshots congelados de cada periodo cerrado, generados automáticamente. Las correcciones posteriores solo cambian un reporte cuando se regenera." />
+      {ensured.error && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">No se pudieron generar nuevos reportes: {ensured.error.message}</div>}
       <div className="flex flex-wrap gap-2">
         {TYPES.map((t) => (
           <Link key={t.key} href={`/reports?type=${t.key}`}
             className={`rounded-md border px-3 py-1.5 text-sm ${t.key === type ? "bg-foreground text-background" : "hover:bg-muted"}`}>{t.label}</Link>
         ))}
       </div>
-      {!r ? <EmptyState title="No reports yet" description="Reports appear once a period closes." /> : (
+      {!r ? <EmptyState title="Aún no hay reportes" description="Los reportes aparecen cuando se cierra un periodo." /> : (
         <>
           <div className="flex flex-wrap items-end justify-between gap-3">
             <form method="get" className="flex items-end gap-2">
               <input type="hidden" name="type" value={type} />
-              <label className="grid gap-1 text-xs text-muted-foreground">Period
+              <label className="grid gap-1 text-xs text-muted-foreground">Periodo
                 <select name="id" defaultValue={r.id} className="h-9 rounded-md border bg-background px-2 text-sm">
                   {(list ?? []).map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
                 </select>
               </label>
-              <button className="h-9 rounded-md border px-3 text-sm font-medium hover:bg-muted">Open</button>
+              <button className="h-9 rounded-md border px-3 text-sm font-medium hover:bg-muted">Abrir</button>
             </form>
             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span>Generated {fmt(r.generated_at)} · version {r.version}</span>
+              <span>Generado {fmt(r.generated_at)} · versión {r.version}</span>
               {list?.[0]?.id === r.id && (
                 <ActionForm action={regenerateReport}>
                   <input type="hidden" name="type" value={type} />
-                  <SubmitButton variant="outline" size="sm" pendingText="Regenerating…">Regenerate</SubmitButton>
+                  <SubmitButton variant="outline" size="sm" pendingText="Regenerando…">Regenerar</SubmitButton>
                 </ActionForm>
               )}
             </div>
@@ -80,22 +80,22 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
               <MetricsTable rows={r.data.by_closer.map(norm)} labelOf={nameOf} currency={currency} keyHeader="Closer" /></Card>
             <Card><CardHeader><CardTitle>Setters</CardTitle></CardHeader>
               <MetricsTable rows={r.data.by_setter.map(norm)} labelOf={nameOf} currency={currency} keyHeader="Setter" /></Card>
-            <Card><CardHeader><CardTitle>Offers</CardTitle></CardHeader>
-              <MetricsTable rows={r.data.by_offer.map(norm)} labelOf={(k) => offers.find((o) => o.id === k)?.name ?? "Archived offer"} currency={currency} keyHeader="Offer" /></Card>
-            <Card><CardHeader><CardTitle>Lead sources</CardTitle></CardHeader>
-              <MetricsTable rows={r.data.by_source.map(norm)} labelOf={(k) => k} currency={currency} keyHeader="Source" marketing /></Card>
+            <Card><CardHeader><CardTitle>Ofertas</CardTitle></CardHeader>
+              <MetricsTable rows={r.data.by_offer.map(norm)} labelOf={(k) => offers.find((o) => o.id === k)?.name ?? "Oferta archivada"} currency={currency} keyHeader="Oferta" /></Card>
+            <Card><CardHeader><CardTitle>Fuentes de leads</CardTitle></CardHeader>
+              <MetricsTable rows={r.data.by_source.map(norm)} labelOf={(k) => k} currency={currency} keyHeader="Fuente" marketing /></Card>
           </div>
           <Card>
-            <CardHeader><CardTitle>Manager comments</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Comentarios del manager</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              {(comments ?? []).length === 0 && <p className="text-sm text-muted-foreground">No comments yet.</p>}
+              {(comments ?? []).length === 0 && <p className="text-sm text-muted-foreground">Aún no hay comentarios.</p>}
               {(comments ?? []).map((c) => (
                 <div key={c.id} className="rounded-md border p-3">
                   <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
                     <span>{nameOf(c.author_id)} · {fmt(c.created_at)}</span>
                     {c.author_id === ctx.user.id && (
                       <ActionForm action={deleteReportComment}><input type="hidden" name="id" value={c.id} />
-                        <button className="text-destructive hover:underline">Delete</button></ActionForm>
+                        <button className="text-destructive hover:underline">Eliminar</button></ActionForm>
                     )}
                   </div>
                   <p className="whitespace-pre-wrap text-sm">{c.body}</p>
@@ -104,9 +104,9 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
               {canComment && (
                 <ActionForm action={addReportComment} resetOnSuccess className="space-y-2">
                   <input type="hidden" name="report" value={r.id} />
-                  <textarea name="body" required maxLength={4000} rows={3} placeholder="What should the team focus on?"
+                  <textarea name="body" required maxLength={4000} rows={3} placeholder="¿En qué debe enfocarse el equipo?"
                     className="w-full rounded-md border bg-background px-3 py-2 text-sm" />
-                  <SubmitButton size="sm" pendingText="Posting…">Post comment</SubmitButton>
+                  <SubmitButton size="sm" pendingText="Publicando…">Publicar comentario</SubmitButton>
                 </ActionForm>
               )}
             </CardContent>

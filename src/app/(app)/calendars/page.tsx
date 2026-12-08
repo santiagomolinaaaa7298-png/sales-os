@@ -10,7 +10,7 @@ import { AvailabilityEditor, type Range } from "@/components/calendar/availabili
 import { CopyLink } from "@/components/calendar/copy-link";
 import { WeekBoard, type BoardAppt } from "@/components/calendar/week-board";
 
-const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAY = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const hhmm = (t: string) => t.slice(0, 5);
 
 export default async function CalendarsPage({ searchParams }: { searchParams: Promise<{ rep?: string; week?: string }> }) {
@@ -60,7 +60,7 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
   ]);
   const att = new Map((outs ?? []).map((o) => [o.appointment_id, o.attendance as string]));
   const cn = new Map((cts ?? []).map((c) => [c.id, c.full_name as string]));
-  const boardAppts: BoardAppt[] = (rawAppts ?? []).map((a) => ({ ...a, contact: cn.get(a.contact_id) ?? "Contact",
+  const boardAppts: BoardAppt[] = (rawAppts ?? []).map((a) => ({ ...a, contact: cn.get(a.contact_id) ?? "Contacto",
     setter: a.setter_id ? nameOf(members, a.setter_id) : null, attendance: att.get(a.id) ?? null }));
   const boardIds = new Set(boardAppts.map((a) => a.closer_id));
   const boardClosers = members.filter((m) => m.canRunCalls || boardIds.has(m.id))
@@ -69,22 +69,22 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Calendars" description="Weekly availability per rep, round-robin calendars and public booking links. Free times are computed from availability minus booked calls.">
-        {manage && <Link href="/calendars/new" className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">New calendar</Link>}
+      <PageHeader title="Calendarios" description="Disponibilidad semanal por vendedor, calendarios round-robin y links públicos de agenda. Los horarios libres se calculan con la disponibilidad menos las llamadas agendadas.">
+        {manage && <Link href="/calendars/new" className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">Nuevo calendario</Link>}
       </PageHeader>
 
       <Card>
-        <CardHeader><CardTitle>Booked calls</CardTitle>
-          <p className="text-xs text-muted-foreground">{seeAll ? "Every closer's calls, one colour each. Click a closer to hide or show them." : "Calls where you are the closer or the setter."}</p></CardHeader>
+        <CardHeader><CardTitle>Llamadas agendadas</CardTitle>
+          <p className="text-xs text-muted-foreground">{seeAll ? "Las llamadas de cada closer, un color por closer. Haz clic en un closer para ocultarlo o mostrarlo." : "Llamadas donde eres el closer o el setter."}</p></CardHeader>
         <CardContent><WeekBoard week={week} appts={boardAppts} closers={boardClosers} /></CardContent>
       </Card>
 
       {(runsCalls || editing) && (
         <Card>
           <CardHeader>
-            <CardTitle>{editing ? `Availability — ${nameOf(members, editing)}` : "My availability"}</CardTitle>
-            <p className="text-xs text-muted-foreground">Calendars only offer times inside these hours, skipping calls already booked.
-              {editing && <> <Link href="/calendars" className="underline">Back to mine</Link></>}</p>
+            <CardTitle>{editing ? `Disponibilidad — ${nameOf(members, editing)}` : "Mi disponibilidad"}</CardTitle>
+            <p className="text-xs text-muted-foreground">Los calendarios solo ofrecen horarios dentro de estas horas, saltando las llamadas ya agendadas.
+              {editing && <> <Link href="/calendars" className="underline">Volver a la mía</Link></>}</p>
           </CardHeader>
           <CardContent>
             {(() => { const uid = editing ?? ctx.user.id;
@@ -94,11 +94,11 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
       )}
 
       <Card>
-        <CardHeader><CardTitle>Calendars ({(cals ?? []).length})</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Calendarios ({(cals ?? []).length})</CardTitle></CardHeader>
         <CardContent className="divide-y divide-border p-0">
           {(cals ?? []).length === 0 ? (
-            <div className="px-5 pb-5"><EmptyState title="No calendars yet"
-              description={manage ? "Create one to pool closers, share a booking link and let setters book into free slots." : "A manager hasn't created a calendar for your offers yet."} /></div>
+            <div className="px-5 pb-5"><EmptyState title="Aún no hay calendarios"
+              description={manage ? "Crea uno para agrupar closers, compartir un link de agenda y que los setters agenden en horarios libres." : "Un manager aún no ha creado un calendario para tus ofertas."} /></div>
           ) : (cals ?? []).map((c) => {
             const ms = (cms ?? []).filter((m) => m.calendar_id === c.id).map((m) => m.user_id);
             const url = `${origin}/book/${c.slug}${myRef ? `?ref=${myRef}` : ""}`;
@@ -106,15 +106,15 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
               <div key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm">
                 <div className="min-w-56 flex-1">
                   <div className="flex items-center gap-2 font-medium">{c.name}
-                    {!c.active && <Badge>Inactive</Badge>}{c.is_public && c.active && <Badge>Public link</Badge>}</div>
+                    {!c.active && <Badge>Inactivo</Badge>}{c.is_public && c.active && <Badge>Link público</Badge>}</div>
                   <div className="text-xs text-muted-foreground">
-                    {offerName.get(c.offer_id) ?? "Offer"} · {c.duration_minutes} min · {ms.length} closer{ms.length === 1 ? "" : "s"}: {ms.map((u) => nameOf(members, u)).join(", ")}
+                    {offerName.get(c.offer_id) ?? "Oferta"} · {c.duration_minutes} min · {ms.length} closer{ms.length === 1 ? "" : "s"}: {ms.map((u) => nameOf(members, u)).join(", ")}
                   </div>
-                  {c.is_public && c.active && myRef && <div className="text-xs text-muted-foreground">Your personal link — calls booked through it count as your sets:</div>}
+                  {c.is_public && c.active && myRef && <div className="text-xs text-muted-foreground">Tu link personal: las llamadas agendadas por aquí cuentan como tus sets:</div>}
                   {c.is_public && c.active && <a href={url} target="_blank" rel="noreferrer" className="break-all text-xs text-primary hover:underline">{url}</a>}
                 </div>
                 {c.is_public && c.active && <CopyLink url={url} />}
-                {manage && <Link href={`/calendars/${c.id}`} className="text-xs font-medium hover:underline">Edit</Link>}
+                {manage && <Link href={`/calendars/${c.id}`} className="text-xs font-medium hover:underline">Editar</Link>}
               </div>
             );
           })}
@@ -123,19 +123,19 @@ export default async function CalendarsPage({ searchParams }: { searchParams: Pr
 
       {manage && (
         <Card>
-          <CardHeader><CardTitle>Team availability</CardTitle>
-            <p className="text-xs text-muted-foreground">Reps without hours never get offered on a calendar.</p></CardHeader>
+          <CardHeader><CardTitle>Disponibilidad del equipo</CardTitle>
+            <p className="text-xs text-muted-foreground">Los vendedores sin horario nunca se ofrecen en un calendario.</p></CardHeader>
           <CardContent className="divide-y divide-border p-0">
-            {closers.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">No members who run sales calls yet.</p>
+            {closers.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">Aún no hay miembros que hagan llamadas de venta.</p>
               : closers.map((m) => {
                 const s = summary(m.id);
                 return (
                   <div key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm">
                     <div className="min-w-56 flex-1">
                       <div className="font-medium">{m.name}</div>
-                      <div className="text-xs text-muted-foreground">{s ? `${s} (${tzOf.get(m.id)})` : <span className="text-amber-600">No hours set</span>}</div>
+                      <div className="text-xs text-muted-foreground">{s ? `${s} (${tzOf.get(m.id)})` : <span className="text-amber-600">Sin horario</span>}</div>
                     </div>
-                    <Link href={`/calendars?rep=${m.id}`} className="text-xs font-medium hover:underline">Edit hours</Link>
+                    <Link href={`/calendars?rep=${m.id}`} className="text-xs font-medium hover:underline">Editar horario</Link>
                   </div>
                 );
               })}

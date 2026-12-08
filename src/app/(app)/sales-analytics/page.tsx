@@ -9,7 +9,7 @@ import { MetricsTable } from "@/components/analytics/metrics-table";
 import { Trend } from "@/components/analytics/trend";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 
-const GROUP_LABELS: Record<string, string> = { closer: "Closer", setter: "Setter", offer: "Offer", source: "Lead source", day: "Day" };
+const GROUP_LABELS: Record<string, string> = { closer: "Closer", setter: "Setter", offer: "Oferta", source: "Fuente del lead", day: "Día" };
 
 export default async function SalesAnalytics({ searchParams }: { searchParams: Promise<{ period?: string; offer?: string; group?: string }> }) {
   const ctx = await requirePermission("analytics.sales");
@@ -24,20 +24,20 @@ export default async function SalesAnalytics({ searchParams }: { searchParams: P
     getMetrics(ctx.org.id, period, { offer, group: "day" }),
   ]);
   const labelOf = (k: string) => {
-    if (k === "none") return group === "setter" ? "No setter" : "—";
-    if (group === "closer" || group === "setter") return members.find((m) => m.id === k)?.name ?? "Former member";
-    if (group === "offer") return offers.find((o) => o.id === k)?.name ?? "Archived offer";
+    if (k === "none") return group === "setter" ? "Sin setter" : "—";
+    if (group === "closer" || group === "setter") return members.find((m) => m.id === k)?.name ?? "Ex integrante";
+    if (group === "offer") return offers.find((o) => o.id === k)?.name ?? "Oferta archivada";
     return k;
   };
   return (
     <div className="space-y-6">
       <RealtimeRefresh table="appointments" orgId={ctx.org.id} />
-      <PageHeader title="Sales Analytics" description="Computed in the database from appointments and post-call reports. Formulas: METRICS_DICTIONARY.md." />
+      <PageHeader title="Analítica de ventas" description="Calculado en la base de datos a partir de citas y reportes post-llamada. Fórmulas: METRICS_DICTIONARY.md." />
       <Filters period={period} offer={offer ?? undefined} offers={offers} group={group}
         groups={GROUPS.map((g) => ({ key: g, label: GROUP_LABELS[g] }))} />
       <Kpis m={total.rows[0] ?? EMPTY} currency={currency} from={total.from} to={total.to} />
-      <Card><CardHeader><CardTitle>Daily calls</CardTitle></CardHeader><CardContent><Trend rows={daily.rows} /></CardContent></Card>
-      <Card><CardHeader><CardTitle>By {GROUP_LABELS[group].toLowerCase()}</CardTitle></CardHeader>
+      <Card><CardHeader><CardTitle>Llamadas diarias</CardTitle></CardHeader><CardContent><Trend rows={daily.rows} /></CardContent></Card>
+      <Card><CardHeader><CardTitle>Por {GROUP_LABELS[group].toLowerCase()}</CardTitle></CardHeader>
         <MetricsTable rows={breakdown.rows} labelOf={labelOf} currency={currency} keyHeader={GROUP_LABELS[group]} /></Card>
     </div>
   );

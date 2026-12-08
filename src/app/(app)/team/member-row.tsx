@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/input";
 import { Badge } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-const report = (r: ActionResult): void => { if (r.ok) toast.success(r.message ?? "Saved"); else toast.error(r.error); };
+const report = (r: ActionResult): void => { if (r.ok) toast.success(r.message ?? "Guardado"); else toast.error(r.error); };
 
 export function MemberRow(p: {
   id: string; userId: string; name: string; email: string; role: RoleKey; status: "active" | "suspended";
@@ -21,9 +21,9 @@ export function MemberRow(p: {
         <div className="text-sm font-medium">{p.name}</div>
         <div className="text-xs text-muted-foreground">{p.email}</div>
       </div>
-      {p.status === "suspended" && <Badge className="text-destructive">Suspended</Badge>}
+      {p.status === "suspended" && <Badge className="text-destructive">Suspendido</Badge>}
       {p.editable ? (
-        <Select aria-label={`Role for ${p.name}`} defaultValue={p.role} disabled={pending}
+        <Select aria-label={`Rol de ${p.name}`} defaultValue={p.role} disabled={pending}
           onChange={(e) => start(async () => report(await changeMemberRole(p.id, e.target.value)))}>
           {p.grantable.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
         </Select>
@@ -31,12 +31,12 @@ export function MemberRow(p: {
       {p.editable && (
         <Button variant="ghost" size="sm" disabled={pending}
           onClick={() => start(async () => report(await setMemberStatus(p.id, p.status === "active" ? "suspended" : "active")))}>
-          {p.status === "active" ? "Suspend" : "Reactivate"}
+          {p.status === "active" ? "Suspender" : "Reactivar"}
         </Button>
       )}
       {p.showAccess && p.offers.length > 0 && (
         <div className="flex w-full flex-wrap gap-3 pl-0 text-xs text-muted-foreground">
-          Offer access:
+          Acceso a ofertas:
           {p.offers.map((o) => (
             <label key={o.id} className="flex items-center gap-1">
               <input type="checkbox" defaultChecked={p.granted.includes(o.id)} disabled={pending}

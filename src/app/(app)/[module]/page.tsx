@@ -14,8 +14,8 @@ export default async function ModulePage({ params }: { params: Promise<{ module:
   return (
     <div>
       <PageHeader title={mod.label} description={mod.description} />
-      <EmptyState title={`Scheduled for Phase ${mod.phase}`}
-        description="This module is not built yet. Its data model and permissions are planned in ROADMAP.md; nothing here is simulated." />
+      <EmptyState title={`Programado para la Fase ${mod.phase}`}
+        description="Este módulo aún no está construido. Su modelo de datos y permisos están planeados en ROADMAP.md; nada aquí es simulado." />
     </div>
   );
 }

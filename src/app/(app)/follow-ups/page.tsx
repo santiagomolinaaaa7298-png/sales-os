@@ -27,7 +27,7 @@ export default async function FollowUpsPage() {
       {items.map((f) => (
         <div key={f.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
           <div className="min-w-48 flex-1">
-            <Link href={`/contacts/${f.contact_id}`} className="font-medium hover:underline">{cname.get(f.contact_id) ?? "Contact"}</Link>
+            <Link href={`/contacts/${f.contact_id}`} className="font-medium hover:underline">{cname.get(f.contact_id) ?? "Contacto"}</Link>
             {f.notes && <div className="text-xs text-muted-foreground">{f.notes}</div>}
           </div>
           <span className="text-xs text-muted-foreground">{nameOf(members, f.owner_id)}</span>
@@ -39,11 +39,11 @@ export default async function FollowUpsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Follow-ups" description="Created when a call is reported as follow-up. Complete them from Tasks." />
-      {(fus ?? []).length === 0 ? <EmptyState title="No open follow-ups" /> : (
+      <PageHeader title="Seguimientos" description="Se crean cuando una llamada se reporta como seguimiento. Complétalos desde Tareas." />
+      {(fus ?? []).length === 0 ? <EmptyState title="No hay seguimientos abiertos" /> : (
         <>
-          {overdue.length > 0 && <Card className="border-destructive/40"><CardHeader><CardTitle>Overdue ({overdue.length})</CardTitle></CardHeader><List items={overdue} /></Card>}
-          {later.length > 0 && <Card><CardHeader><CardTitle>Upcoming ({later.length})</CardTitle></CardHeader><List items={later} /></Card>}
+          {overdue.length > 0 && <Card className="border-destructive/40"><CardHeader><CardTitle>Vencidos ({overdue.length})</CardTitle></CardHeader><List items={overdue} /></Card>}
+          {later.length > 0 && <Card><CardHeader><CardTitle>Próximos ({later.length})</CardTitle></CardHeader><List items={later} /></Card>}
         </>
       )}
     </div>

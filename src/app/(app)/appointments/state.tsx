@@ -9,7 +9,7 @@ export function apptState(a: { status: string; ends_at: string }): ApptState {
 }
 
 const LABEL: Record<ApptState, string> = {
-  upcoming: "Upcoming", pending_outcome: "Pending outcome", reported: "Reported", cancelled: "Cancelled", rescheduled: "Rescheduled",
+  upcoming: "Próxima", pending_outcome: "Resultado pendiente", reported: "Reportada", cancelled: "Cancelada", rescheduled: "Reagendada",
 };
 const TONE: Record<ApptState, string> = {
   upcoming: "border-sky-500/40 text-sky-600 dark:text-sky-400",

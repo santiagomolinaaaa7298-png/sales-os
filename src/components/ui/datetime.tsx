@@ -22,11 +22,11 @@ export function DateTimeInput({ name, required, defaultDate, id, min }: { name: 
 export function LocalTime({ iso, mode = "datetime" }: { iso: string; mode?: "datetime" | "date" | "relative" }) {
   const d = new Date(iso);
   let text: string;
-  if (mode === "date") text = d.toLocaleDateString(undefined, { dateStyle: "medium" });
+  if (mode === "date") text = d.toLocaleDateString("es", { dateStyle: "medium" });
   else if (mode === "relative") {
     const mins = Math.round((d.getTime() - Date.now()) / 60000);
-    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+    const rtf = new Intl.RelativeTimeFormat("es", { numeric: "auto" });
     text = Math.abs(mins) < 60 ? rtf.format(mins, "minute") : Math.abs(mins) < 1440 ? rtf.format(Math.round(mins / 60), "hour") : rtf.format(Math.round(mins / 1440), "day");
-  } else text = d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  } else text = d.toLocaleString("es", { dateStyle: "medium", timeStyle: "short" });
   return <time dateTime={iso} suppressHydrationWarning>{text}</time>;
 }

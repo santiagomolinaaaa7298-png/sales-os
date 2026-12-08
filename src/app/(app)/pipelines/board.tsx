@@ -15,7 +15,7 @@ export function Board({ stages, cards: initial, currency, canMove }: { stages: S
   const [over, setOver] = useState<string | null>(null);
   const [, start] = useTransition();
   useEffect(() => setCards(initial), [initial]);
-  const fmt = new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 0 });
+  const fmt = new Intl.NumberFormat("es", { style: "currency", currency, maximumFractionDigits: 0 });
 
   const move = (cardId: string, stageId: string) => {
     const card = cards.find((c) => c.id === cardId);
@@ -55,7 +55,7 @@ export function Board({ stages, cards: initial, currency, canMove }: { stages: S
                     {c.closer && <span title="Closer">C·{c.closer}</span>}
                   </div>
                   {canMove && (
-                    <select aria-label={`Move ${c.name}`} value={c.stageId} onChange={(e) => move(c.id, e.target.value)}
+                    <select aria-label={`Mover ${c.name}`} value={c.stageId} onChange={(e) => move(c.id, e.target.value)}
                       className="mt-2 w-full rounded border border-border bg-background px-1 py-0.5 text-xs sm:hidden">
                       {stages.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
                     </select>

@@ -23,14 +23,14 @@ export default async function MyDashboard({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <RealtimeRefresh table="appointments" orgId={ctx.org.id} />
-      <PageHeader title="My Dashboard" description="Calls where you are the closer or the setter.">
-        <Link href="/leaderboards" className="text-sm font-medium underline-offset-4 hover:underline">Leaderboard →</Link>
+      <PageHeader title="Mi panel" description="Llamadas donde eres el closer o el setter.">
+        <Link href="/leaderboards" className="text-sm font-medium underline-offset-4 hover:underline">Ranking →</Link>
       </PageHeader>
       <Filters period={period} />
       {reminders && <RemindersCard r={reminders} />}
       <Kpis m={mine.rows[0] ?? EMPTY} currency={currency} from={mine.from} to={mine.to} />
-      <Card><CardHeader><CardTitle>My daily calls</CardTitle></CardHeader><CardContent><Trend rows={daily.rows} /></CardContent></Card>
-      <p className="text-xs text-muted-foreground">Commissions appear here once the financial module ships (Phase 4).</p>
+      <Card><CardHeader><CardTitle>Mis llamadas diarias</CardTitle></CardHeader><CardContent><Trend rows={daily.rows} /></CardContent></Card>
+      <p className="text-xs text-muted-foreground">Las comisiones aparecerán aquí cuando se lance el módulo financiero (Fase 4).</p>
     </div>
   );
 }

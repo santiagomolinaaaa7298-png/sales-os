@@ -22,21 +22,21 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const sales = ctx.permissions.has("contacts.read_all") || ctx.permissions.has("contacts.read_own");
   const reminders = sales ? await getMyReminders(ctx) : null;
   const stats = [
-    { label: "Offers you can access", value: offers },
-    { label: "Workspaces", value: workspaces },
-    { label: "Teams", value: teams },
-    { label: "Members", value: members },
+    { label: "Ofertas a las que tienes acceso", value: offers },
+    { label: "Espacios de trabajo", value: workspaces },
+    { label: "Equipos", value: teams },
+    { label: "Integrantes", value: members },
   ];
   const phases = [1, 2, 3, 4, 5].map((p) => ({ p, mods: MODULES.filter((m) => m.phase === p) }));
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome${ctx.user.fullName ? `, ${ctx.user.fullName.split(" ")[0]}` : ""}`} description={ctx.org.name} />
-      {denied && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">You don&apos;t have access to that page ({denied}).</div>}
+      <PageHeader title={`Bienvenido${ctx.user.fullName ? `, ${ctx.user.fullName.split(" ")[0]}` : ""}`} description={ctx.org.name} />
+      {denied && <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">No tienes acceso a esa página ({denied}).</div>}
       {reminders && <><RealtimeRefresh table="appointments" orgId={ctx.org.id} /><RealtimeRefresh table="tasks" orgId={ctx.org.id} /><RemindersCard r={reminders} /></>}
       {!isAdmin && (
         <Card>
-          <CardHeader><CardTitle>Your workspace</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Tu espacio de trabajo</CardTitle></CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {visibleModules(ctx.permissions).filter((m) => m.slug !== "overview" && m.status === "live").map((m) => (
               <Link key={m.slug} href={`/${m.slug}`}><Badge>{m.label}</Badge></Link>
@@ -54,13 +54,13 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         ))}
       </div>
       <Card>
-        <CardHeader><CardTitle>Build status</CardTitle>
-          <p className="text-sm text-muted-foreground">Sales KPIs appear here once appointments and call outcomes exist (Phase 2–3). No metric is shown without real source data.</p>
+        <CardHeader><CardTitle>Estado de desarrollo</CardTitle>
+          <p className="text-sm text-muted-foreground">Los KPIs de ventas aparecen aquí cuando existan citas y resultados de llamadas (Fase 2–3). No se muestra ninguna métrica sin datos reales.</p>
         </CardHeader>
         <CardContent className="space-y-3">
           {phases.map(({ p, mods }) => (
             <div key={p} className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="w-16 text-muted-foreground">Phase {p}</span>
+              <span className="w-16 text-muted-foreground">Fase {p}</span>
               {mods.map((m) => (
                 <Link key={m.slug} href={`/${m.slug}`}><Badge className={m.status === "live" ? "border-emerald-500/40 text-emerald-600 dark:text-emerald-400" : ""}>{m.label}</Badge></Link>
               ))}

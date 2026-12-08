@@ -10,7 +10,7 @@ const MAX = 20000;
 /** CSV export of the contacts the user can see (RLS applies — this is the user's own client). */
 export async function GET(req: Request) {
   const ctx = await getAppContext();
-  if (!ctx.permissions.has("contacts.export")) return new NextResponse("Forbidden", { status: 403 });
+  if (!ctx.permissions.has("contacts.export")) return new NextResponse("Acceso denegado", { status: 403 });
   const offerFilter = new URL(req.url).searchParams.get("offer");
   const supabase = await createClient();
   const [members, offers] = await Promise.all([getMembers(ctx.org.id), getActiveOffers(ctx.org.id)]);
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
       .eq("organization_id", ctx.org.id).is("archived_at", null).order("created_at").range(from, from + 999);
     if (offerFilter && /^[0-9a-f-]{36}$/.test(offerFilter)) q = q.eq("offer_id", offerFilter);
     const { data, error } = await q;
-    if (error) return new NextResponse("Export failed", { status: 500 });
+    if (error) return new NextResponse("La exportación falló", { status: 500 });
     contacts.push(...(data ?? []));
     if ((data ?? []).length < 1000) break;
   }

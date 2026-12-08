@@ -6,7 +6,7 @@ export function SubmitButton({ children, pendingText, disabled, ...props }: Butt
   const { pending } = useFormStatus();
   return (
     <Button type="submit" {...props} disabled={pending || disabled} aria-busy={pending}>
-      {pending ? pendingText ?? "Saving…" : children}
+      {pending ? pendingText ?? "Guardando…" : children}
     </Button>
   );
 }

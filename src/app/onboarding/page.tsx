@@ -19,27 +19,27 @@ export default async function Onboarding() {
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-md space-y-6">
         <div className="rounded-lg border border-border p-4 text-sm">
-          <p className="font-medium">Waiting for an invitation</p>
+          <p className="font-medium">Esperando una invitación</p>
           <p className="mt-1 text-muted-foreground">
-            You&apos;re signed in as <span className="text-foreground">{user.email}</span> and aren&apos;t a member of any organization yet.
-            Ask your manager to invite exactly this email from Team Management, then reload this page.
+            Iniciaste sesión como <span className="text-foreground">{user.email}</span> y aún no perteneces a ninguna organización.
+            Pídele a tu manager que invite exactamente este correo desde Gestión de equipo y luego recarga esta página.
           </p>
         </div>
         {canCreate && (<>
         <div className="space-y-1">
-          <h1 className="text-xl font-semibold">Or set up a new organization</h1>
+          <h1 className="text-xl font-semibold">O crea una nueva organización</h1>
           <p className="text-sm text-muted-foreground">
-            You&apos;ll be its Super Admin. If a teammate already uses Sales OS, ask them to add you instead.
+            Serás su Super Admin. Si alguien de tu equipo ya usa Sales OS, pídele que te agregue.
           </p>
         </div>
         <ActionForm action={createOrganization} className="space-y-4">
-          <div className="space-y-1.5"><Label htmlFor="name">Organization name</Label>
+          <div className="space-y-1.5"><Label htmlFor="name">Nombre de la organización</Label>
             <Input id="name" name="name" placeholder="Acme Acquisitions" required /></div>
-          <div className="space-y-1.5"><Label htmlFor="slug">URL slug (optional)</Label>
+          <div className="space-y-1.5"><Label htmlFor="slug">Slug de URL (opcional)</Label>
             <Input id="slug" name="slug" placeholder="acme" /></div>
-          <div className="space-y-1.5"><Label htmlFor="offer">First offer (optional)</Label>
+          <div className="space-y-1.5"><Label htmlFor="offer">Primera oferta (opcional)</Label>
             <Input id="offer" name="offer" placeholder="Elite Coaching Program" /></div>
-          <SubmitButton className="w-full" pendingText="Creating…">Create organization</SubmitButton>
+          <SubmitButton className="w-full" pendingText="Creando…">Crear organización</SubmitButton>
         </ActionForm>
         </>)}
       </div>

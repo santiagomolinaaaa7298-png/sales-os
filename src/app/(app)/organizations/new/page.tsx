@@ -13,22 +13,22 @@ export default async function NewOrganization() {
   if (!ctx.canCreateOrg) redirect("/overview?denied=org.create");
   return (
     <div className="max-w-xl space-y-6">
-      <PageHeader title="New organization"
-        description="A separate business with its own contacts, pipelines, calls, revenue, commissions, reports, integrations and team. Nothing is shared with your other organizations." />
+      <PageHeader title="Nueva organización"
+        description="Un negocio independiente con sus propios contactos, pipelines, llamadas, ingresos, comisiones, reportes, integraciones y equipo. No se comparte nada con tus otras organizaciones." />
       <Card>
-        <CardHeader><CardTitle>Organization details</CardTitle>
-          <p className="text-xs text-muted-foreground">You&apos;ll be its Super Admin. Add its team afterwards from Team Management.</p></CardHeader>
+        <CardHeader><CardTitle>Datos de la organización</CardTitle>
+          <p className="text-xs text-muted-foreground">Serás su Super Admin. Luego agrega a su equipo desde Gestión de equipo.</p></CardHeader>
         <CardContent>
           <ActionForm action={createOrganization} className="space-y-4">
-            <div className="space-y-1.5"><Label htmlFor="name">Organization name</Label>
+            <div className="space-y-1.5"><Label htmlFor="name">Nombre de la organización</Label>
               <Input id="name" name="name" placeholder="Acme Acquisitions" required /></div>
-            <div className="space-y-1.5"><Label htmlFor="slug">URL slug (optional)</Label>
+            <div className="space-y-1.5"><Label htmlFor="slug">Slug de URL (opcional)</Label>
               <Input id="slug" name="slug" placeholder="acme" /></div>
-            <div className="space-y-1.5"><Label htmlFor="offer">First offer (optional)</Label>
-              <Input id="offer" name="offer" placeholder="Elite Coaching Program" /></div>
+            <div className="space-y-1.5"><Label htmlFor="offer">Primera oferta (opcional)</Label>
+              <Input id="offer" name="offer" placeholder="Programa de Coaching Elite" /></div>
             <div className="flex items-center gap-3">
-              <SubmitButton pendingText="Creating…">Create and switch</SubmitButton>
-              <Link href="/settings" className="text-sm text-muted-foreground hover:underline">Cancel</Link>
+              <SubmitButton pendingText="Creando…">Crear y cambiar</SubmitButton>
+              <Link href="/settings" className="text-sm text-muted-foreground hover:underline">Cancelar</Link>
             </div>
           </ActionForm>
         </CardContent>

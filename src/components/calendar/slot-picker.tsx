@@ -40,20 +40,20 @@ export function SlotPicker({ load, value, onChange, maxDays = 21 }: {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <Button type="button" size="sm" variant="ghost" disabled={week === 0 || pending} onClick={() => { setWeek(week - 1); onChange(null); }}>← Earlier</Button>
-        <span className="text-xs text-muted-foreground">Times in {tz}</span>
-        <Button type="button" size="sm" variant="ghost" disabled={week >= weeks - 1 || pending} onClick={() => { setWeek(week + 1); onChange(null); }}>Later →</Button>
+        <Button type="button" size="sm" variant="ghost" disabled={week === 0 || pending} onClick={() => { setWeek(week - 1); onChange(null); }}>← Anterior</Button>
+        <span className="text-xs text-muted-foreground">Horarios en {tz}</span>
+        <Button type="button" size="sm" variant="ghost" disabled={week >= weeks - 1 || pending} onClick={() => { setWeek(week + 1); onChange(null); }}>Siguiente →</Button>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {pending || slots === null ? <p className="text-sm text-muted-foreground">Loading free times…</p>
-        : byDay.size === 0 ? <p className="text-sm text-muted-foreground">No free times this week{week < weeks - 1 ? " — try later." : "."}</p>
+      {pending || slots === null ? <p className="text-sm text-muted-foreground">Cargando horarios libres…</p>
+        : byDay.size === 0 ? <p className="text-sm text-muted-foreground">No hay horarios libres esta semana{week < weeks - 1 ? "; prueba la siguiente." : "."}</p>
         : (
           <>
             <div className="flex flex-wrap gap-1">
               {[...byDay.entries()].map(([k, ds]) => (
                 <button key={k} type="button" onClick={() => setDay(k)}
                   className={cn("rounded-md border px-2.5 py-1.5 text-xs", day === k ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted")}>
-                  {ds[0].toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}
+                  {ds[0].toLocaleDateString("es", { weekday: "short", month: "short", day: "numeric" })}
                   <span className="ml-1 opacity-70">({ds.length})</span>
                 </button>
               ))}
@@ -64,7 +64,7 @@ export function SlotPicker({ load, value, onChange, maxDays = 21 }: {
                 return (
                   <button key={iso} type="button" onClick={() => onChange(iso)} aria-pressed={value === iso}
                     className={cn("rounded-md border px-2 py-1.5 text-sm tabular-nums", value === iso ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-muted")}>
-                    {d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
+                    {d.toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" })}
                   </button>
                 );
               })}

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 
 export type Range = { weekday: number; start: string; end: string };
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const DAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 /** Weekly hours editor. Saves the whole week in one RPC (replaces previous ranges). */
@@ -34,8 +34,8 @@ export function AvailabilityEditor({ userId, initialTz, initial }: { userId: str
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted-foreground">Timezone</span>
-        <Select value={tz} onChange={(e) => setTz(e.target.value)} className="max-w-64" aria-label="Timezone">
+        <span className="text-muted-foreground">Zona horaria</span>
+        <Select value={tz} onChange={(e) => setTz(e.target.value)} className="max-w-64" aria-label="Zona horaria">
           {zones.map((z) => <option key={z} value={z}>{z}</option>)}</Select>
       </div>
       <div className="divide-y divide-border rounded-md border border-border">
@@ -45,17 +45,17 @@ export function AvailabilityEditor({ userId, initialTz, initial }: { userId: str
             <div key={d} className="flex flex-wrap items-start gap-3 px-3 py-2 text-sm">
               <div className="w-24 pt-1.5 font-medium">{DAYS[d]}</div>
               <div className="flex flex-1 flex-col gap-1">
-                {rows.length === 0 && <span className="pt-1.5 text-muted-foreground">Unavailable</span>}
+                {rows.length === 0 && <span className="pt-1.5 text-muted-foreground">No disponible</span>}
                 {rows.map(({ r, i }) => (
                   <div key={i} className="flex items-center gap-1">
-                    <Input type="time" step={300} value={r.start} onChange={(e) => set(i, { start: e.target.value })} className="h-8 w-28" aria-label={`${DAYS[d]} start`} />
+                    <Input type="time" step={300} value={r.start} onChange={(e) => set(i, { start: e.target.value })} className="h-8 w-28" aria-label={`${DAYS[d]} inicio`} />
                     <span className="text-muted-foreground">–</span>
-                    <Input type="time" step={300} value={r.end} onChange={(e) => set(i, { end: e.target.value })} className="h-8 w-28" aria-label={`${DAYS[d]} end`} />
-                    <Button type="button" size="sm" variant="ghost" onClick={() => setRanges(ranges.filter((_, j) => j !== i))} aria-label="Remove range">✕</Button>
+                    <Input type="time" step={300} value={r.end} onChange={(e) => set(i, { end: e.target.value })} className="h-8 w-28" aria-label={`${DAYS[d]} fin`} />
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setRanges(ranges.filter((_, j) => j !== i))} aria-label="Quitar horario">✕</Button>
                   </div>
                 ))}
               </div>
-              <Button type="button" size="sm" variant="ghost" onClick={() => add(d)}>+ Add hours</Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => add(d)}>+ Agregar horario</Button>
             </div>
           );
         })}
@@ -63,9 +63,9 @@ export function AvailabilityEditor({ userId, initialTz, initial }: { userId: str
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={pending} onClick={() => start(async () => {
           const r = await saveAvailability(userId, tz, ranges);
-          if (r.ok) toast.success(r.message ?? "Saved"); else toast.error(r.error);
-        })}>{pending ? "Saving…" : "Save availability"}</Button>
-        <Button type="button" variant="ghost" onClick={copyToWeekdays}>Copy Monday to Tue–Fri</Button>
+          if (r.ok) toast.success(r.message ?? "Guardado"); else toast.error(r.error);
+        })}>{pending ? "Guardando…" : "Guardar disponibilidad"}</Button>
+        <Button type="button" variant="ghost" onClick={copyToWeekdays}>Copiar lunes a mar–vie</Button>
       </div>
     </div>
   );

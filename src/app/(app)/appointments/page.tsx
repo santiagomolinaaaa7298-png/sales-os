@@ -45,15 +45,15 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
     return (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 text-sm">
         <div className="min-w-48 flex-1">
-          <Link href={`/contacts/${a.contact_id}`} className="font-medium hover:underline">{cname.get(a.contact_id) ?? "Contact"}</Link>
-          <div className="text-xs text-muted-foreground"><LocalTime iso={a.starts_at} /> · closer {nameOf(members, a.closer_id)}{a.setter_id && <> · setter {nameOf(members, a.setter_id)}</>}</div>
+          <Link href={`/contacts/${a.contact_id}`} className="font-medium hover:underline">{cname.get(a.contact_id) ?? "Contacto"}</Link>
+          <div className="text-xs text-muted-foreground"><LocalTime iso={a.starts_at} /> · Closer {nameOf(members, a.closer_id)}{a.setter_id && <> · Setter {nameOf(members, a.setter_id)}</>}</div>
         </div>
         <StateBadge state={st} />
-        {a.meeting_url && st === "upcoming" && <a href={a.meeting_url} target="_blank" rel="noreferrer" className="text-xs hover:underline">Join</a>}
+        {a.meeting_url && st === "upcoming" && <a href={a.meeting_url} target="_blank" rel="noreferrer" className="text-xs hover:underline">Unirse</a>}
         {(st === "pending_outcome" || st === "reported") && canReport(ctx, a.closer_id) && (
           <Link href={`/appointments/${a.id}/report`}
             className={st === "pending_outcome" ? "rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90" : "text-xs hover:underline"}>
-            {st === "pending_outcome" ? "Report outcome" : "Edit report"}</Link>
+            {st === "pending_outcome" ? "Reportar resultado" : "Editar reporte"}</Link>
         )}
         {st === "upcoming" && canBook && <ApptActions id={a.id} />}
       </div>
@@ -63,38 +63,38 @@ export default async function AppointmentsPage({ searchParams }: { searchParams:
   return (
     <div className="space-y-6">
       <RealtimeRefresh table="appointments" orgId={ctx.org.id} />
-      <PageHeader title="Appointments" description="Calls are booked from a contact's page. Past calls stay pending until their closer reports the outcome.">
+      <PageHeader title="Citas" description="Las llamadas se agendan desde la página del contacto. Las llamadas pasadas quedan pendientes hasta que su closer reporte el resultado.">
         {seeAll && (
           <div className="flex gap-1 text-sm">
             {(["all", "me"] as const).map((w) => (
               <Link key={w} href={`?who=${w}`} className={`rounded-md px-3 py-1.5 ${who === w ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted"}`}>
-                {w === "all" ? "Everyone" : "Mine"}</Link>
+                {w === "all" ? "Todos" : "Mías"}</Link>
             ))}
           </div>
         )}
       </PageHeader>
-      {reported && <div role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm">Report saved.</div>}
+      {reported && <div role="status" className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm">Reporte guardado.</div>}
 
       <Card className={pending.length ? "border-amber-500/50" : ""}>
-        <CardHeader><CardTitle>Pending outcomes ({pending.length})</CardTitle>
-          <p className="text-xs text-muted-foreground">Calls that ended without a report. Sales metrics only count reported calls.</p></CardHeader>
+        <CardHeader><CardTitle>Resultados pendientes ({pending.length})</CardTitle>
+          <p className="text-xs text-muted-foreground">Llamadas que terminaron sin reporte. Las métricas de ventas solo cuentan llamadas reportadas.</p></CardHeader>
         <CardContent className="divide-y divide-border p-0">
-          {pending.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">All caught up.</p> : pending.map((a) => <Row key={a.id} a={a} />)}
+          {pending.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">Todo al día.</p> : pending.map((a) => <Row key={a.id} a={a} />)}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Upcoming ({upcoming.length})</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Próximas ({upcoming.length})</CardTitle></CardHeader>
         <CardContent className="divide-y divide-border p-0">
-          {upcoming.length === 0 ? <div className="px-5 pb-5"><EmptyState title="No upcoming calls" description="Open a contact and use “Book a call”." /></div>
+          {upcoming.length === 0 ? <div className="px-5 pb-5"><EmptyState title="No hay llamadas próximas" description="Abre un contacto y usa “Agendar llamada”." /></div>
             : upcoming.map((a) => <Row key={a.id} a={a} />)}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Last 30 days</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Últimos 30 días</CardTitle></CardHeader>
         <CardContent className="divide-y divide-border p-0">
-          {(recent ?? []).length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">Nothing yet.</p> : (recent as Appt[]).map((a) => <Row key={a.id} a={a} />)}
+          {(recent ?? []).length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">Nada todavía.</p> : (recent as Appt[]).map((a) => <Row key={a.id} a={a} />)}
         </CardContent>
       </Card>
     </div>

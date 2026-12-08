@@ -4,16 +4,16 @@ import { money, pct } from "@/lib/analytics/format";
 
 export function Kpis({ m, currency, from, to }: { m: MetricRow; currency: string; from: string; to: string }) {
   const tiles = [
-    { label: "Calls booked", value: m.booked },
-    { label: "Shows", value: m.shows, sub: `${m.no_shows} no-show · ${m.cancelled} cancelled` },
-    { label: "Show rate", value: pct(m.show_rate), sub: "shows ÷ (shows + no-shows)" },
-    { label: "Close rate", value: pct(m.close_rate), sub: `${m.won} won ÷ ${m.shows} shows` },
-    { label: "Qualified close rate", value: pct(m.qualified_close_rate), sub: `${m.qualified} qualified shows` },
-    { label: "Contracted revenue", value: money(m.contracted, currency), sub: `AOV ${money(m.aov, currency)}` },
-    { label: "Cash collected (reported)", value: money(m.cash_reported, currency), sub: "Unverified until payments are tracked (Phase 4)" },
-    { label: "Cash per show", value: money(m.cash_per_show, currency), sub: `Per booked call ${money(m.cash_per_booked, currency)}` },
+    { label: "Llamadas agendadas", value: m.booked },
+    { label: "Asistencias", value: m.shows, sub: `${m.no_shows} no-show · ${m.cancelled} canceladas` },
+    { label: "Tasa de asistencia", value: pct(m.show_rate), sub: "asistencias ÷ (asistencias + no-shows)" },
+    { label: "Tasa de cierre", value: pct(m.close_rate), sub: `${m.won} ganadas ÷ ${m.shows} asistencias` },
+    { label: "Tasa de cierre calificada", value: pct(m.qualified_close_rate), sub: `${m.qualified} asistencias calificadas` },
+    { label: "Ingresos contratados", value: money(m.contracted, currency), sub: `Ticket promedio ${money(m.aov, currency)}` },
+    { label: "Cobrado (reportado)", value: money(m.cash_reported, currency), sub: "Sin verificar hasta registrar pagos (Fase 4)" },
+    { label: "Cobrado por asistencia", value: money(m.cash_per_show, currency), sub: `Por llamada agendada ${money(m.cash_per_booked, currency)}` },
   ];
-  const fmt = (s: string) => new Date(s).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  const fmt = (s: string) => new Date(s).toLocaleDateString("es", { month: "short", day: "numeric", year: "numeric" });
   return (
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">{fmt(from)} → {fmt(new Date(new Date(to).getTime() - 1).toISOString())}</p>

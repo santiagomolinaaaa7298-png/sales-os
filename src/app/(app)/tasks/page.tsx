@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { TaskToggle } from "./task-toggle";
 
-const KIND: Record<string, string> = { manual: "", follow_up: "Follow-up", rebook_no_show: "Re-book" };
+const KIND: Record<string, string> = { manual: "", follow_up: "Seguimiento", rebook_no_show: "Reagendar" };
 
 export default async function TasksPage({ searchParams }: { searchParams: Promise<{ who?: string; done?: string }> }) {
   const ctx = await getAppContext();
@@ -36,25 +36,25 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <RealtimeRefresh table="tasks" orgId={ctx.org.id} />
-      <PageHeader title="Tasks" description="Follow-ups and re-book tasks are created automatically from call reports.">
+      <PageHeader title="Tareas" description="Las tareas de seguimiento y reagendamiento se crean automáticamente desde los reportes de llamada.">
         <div className="flex gap-1 text-sm">
-          {tab("Open", { who }, done !== "1")}{tab("Done", { who, done: "1" }, done === "1")}
-          {all && <>{tab("Mine", { who: "me", ...(done ? { done } : {}) }, who === "me")}{tab("Everyone", { who: "all", ...(done ? { done } : {}) }, who === "all")}</>}
+          {tab("Abiertas", { who }, done !== "1")}{tab("Hechas", { who, done: "1" }, done === "1")}
+          {all && <>{tab("Mías", { who: "me", ...(done ? { done } : {}) }, who === "me")}{tab("Todos", { who: "all", ...(done ? { done } : {}) }, who === "all")}</>}
         </div>
       </PageHeader>
 
       <Card><CardContent className="pt-5">
         <ActionForm action={createTask} resetOnSuccess className="flex flex-wrap gap-2">
-          <Input name="title" placeholder="New task…" required maxLength={200} className="max-w-sm" aria-label="Task title" />
+          <Input name="title" placeholder="Nueva tarea…" required maxLength={200} className="max-w-sm" aria-label="Título de la tarea" />
           <div className="w-52"><DateTimeInput name="due_at" /></div>
-          {all && <Select name="assignee" defaultValue={ctx.user.id} aria-label="Assignee">{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}
-          <SubmitButton pendingText="Adding…">Add task</SubmitButton>
+          {all && <Select name="assignee" defaultValue={ctx.user.id} aria-label="Responsable">{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</Select>}
+          <SubmitButton pendingText="Agregando…">Agregar tarea</SubmitButton>
         </ActionForm>
       </CardContent></Card>
 
-      {(tasks ?? []).length === 0 ? <EmptyState title={done === "1" ? "Nothing completed yet" : "No open tasks"} /> : (
+      {(tasks ?? []).length === 0 ? <EmptyState title={done === "1" ? "Aún no hay nada completado" : "No hay tareas abiertas"} /> : (
         <Card>
-          <CardHeader className="sr-only"><CardTitle>Tasks</CardTitle></CardHeader>
+          <CardHeader className="sr-only"><CardTitle>Tareas</CardTitle></CardHeader>
           <CardContent className="divide-y divide-border p-0">
             {(tasks ?? []).map((t) => {
               const overdue = t.status === "open" && t.due_at && new Date(t.due_at).getTime() < now;
@@ -64,7 +64,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
                   <div className="min-w-48 flex-1">
                     <div className={t.status === "done" ? "text-muted-foreground line-through" : ""}>{t.title}</div>
                     <div className="text-xs text-muted-foreground">
-                      {t.contact_id && <Link href={`/contacts/${t.contact_id}`} className="hover:underline">{cname.get(t.contact_id) ?? "Contact"}</Link>}
+                      {t.contact_id && <Link href={`/contacts/${t.contact_id}`} className="hover:underline">{cname.get(t.contact_id) ?? "Contacto"}</Link>}
                       {who === "all" && <> · {nameOf(members, t.assignee_id)}</>}
                     </div>
                   </div>

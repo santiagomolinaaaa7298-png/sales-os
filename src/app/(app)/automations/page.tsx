@@ -10,10 +10,10 @@ import { SubmitButton } from "@/components/ui/submit-button";
 type Rule = { id: string; name: string; event_type: string; conditions: Record<string, string>; integration_id: string; enabled: boolean; version: number };
 const inp = "h-9 rounded-md border bg-background px-2 text-sm";
 const LABEL: Record<string, string> = {
-  "contact.created": "New contact", "appointment.booked": "Call booked", "appointment.cancelled": "Call cancelled",
-  "appointment.rescheduled": "Call rescheduled", "call_outcome.reported": "Call reported", "transaction.verified": "Payment verified",
-  "transaction.failed": "Payment failed", "transaction.refund": "Refund", "transaction.chargeback": "Chargeback",
-  "commissions.approved": "Commissions approved", "commissions.paid": "Commissions paid",
+  "contact.created": "Nuevo contacto", "appointment.booked": "Llamada agendada", "appointment.cancelled": "Llamada cancelada",
+  "appointment.rescheduled": "Llamada reagendada", "call_outcome.reported": "Llamada reportada", "transaction.verified": "Pago verificado",
+  "transaction.failed": "Pago fallido", "transaction.refund": "Reembolso", "transaction.chargeback": "Contracargo",
+  "commissions.approved": "Comisiones aprobadas", "commissions.paid": "Comisiones pagadas",
 };
 
 function RuleFields({ r, ints, events }: { r?: Rule; ints: { id: string; name: string }[]; events: string[] }) {
@@ -21,21 +21,21 @@ function RuleFields({ r, ints, events }: { r?: Rule; ints: { id: string; name: s
   return (
     <>
       {r && <input type="hidden" name="id" value={r.id} />}
-      <label className="grid gap-1 text-xs text-muted-foreground">Name
-        <input name="name" required maxLength={80} defaultValue={r?.name} placeholder="Post wins to Slack" className={inp} /></label>
-      <label className="grid gap-1 text-xs text-muted-foreground">When
+      <label className="grid gap-1 text-xs text-muted-foreground">Nombre
+        <input name="name" required maxLength={80} defaultValue={r?.name} placeholder="Publicar ventas en Slack" className={inp} /></label>
+      <label className="grid gap-1 text-xs text-muted-foreground">Cuando
         <select name="event" defaultValue={r?.event_type ?? "call_outcome.reported"} className={inp}>
           {events.map((e) => <option key={e} value={e}>{LABEL[e] ?? e}</option>)}
         </select></label>
-      <label className="grid gap-1 text-xs text-muted-foreground">Only if field
+      <label className="grid gap-1 text-xs text-muted-foreground">Solo si el campo
         <input name="cond_key" defaultValue={ck} maxLength={40} placeholder="outcome" className={inp + " w-28"} /></label>
-      <label className="grid gap-1 text-xs text-muted-foreground">equals
+      <label className="grid gap-1 text-xs text-muted-foreground">es igual a
         <input name="cond_value" defaultValue={cv} maxLength={120} placeholder="won" className={inp + " w-24"} /></label>
-      <label className="grid gap-1 text-xs text-muted-foreground">Send to
+      <label className="grid gap-1 text-xs text-muted-foreground">Enviar a
         <select name="integration" defaultValue={r?.integration_id} className={inp}>
           {ints.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
         </select></label>
-      {r && <label className="flex h-9 items-center gap-1 text-xs"><input type="checkbox" name="enabled" defaultChecked={r.enabled} /> Enabled</label>}
+      {r && <label className="flex h-9 items-center gap-1 text-xs"><input type="checkbox" name="enabled" defaultChecked={r.enabled} /> Activa</label>}
     </>
   );
 }
@@ -54,36 +54,36 @@ export default async function Automations() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Automations" description="When something happens in Sales OS, send it to a destination. Conditions match fields of the event (e.g. outcome = won)." />
+      <PageHeader title="Automatizaciones" description="Cuando algo pasa en Sales OS, envíalo a un destino. Las condiciones comparan campos del evento (p. ej. outcome = won)." />
       {ints.length === 0 ? (
-        <EmptyState title="Connect a destination first" description="Rules send events to Slack, Discord or a webhook.">
-          {ctx.permissions.has("integrations.manage") && <Link href="/integrations" className="text-sm font-medium underline">Go to Integrations</Link>}
+        <EmptyState title="Primero conecta un destino" description="Las reglas envían eventos a Slack, Discord o un webhook.">
+          {ctx.permissions.has("integrations.manage") && <Link href="/integrations" className="text-sm font-medium underline">Ir a Integraciones</Link>}
         </EmptyState>
       ) : (
         <>
           <Card>
-            <CardHeader><CardTitle>New rule</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Nueva regla</CardTitle></CardHeader>
             <CardContent>
               <ActionForm action={saveRule} resetOnSuccess className="flex flex-wrap items-end gap-2">
                 <RuleFields ints={ints} events={events} />
-                <SubmitButton size="sm" pendingText="Saving…">Create rule</SubmitButton>
+                <SubmitButton size="sm" pendingText="Guardando…">Crear regla</SubmitButton>
               </ActionForm>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle>Rules</CardTitle></CardHeader>
+            <CardHeader><CardTitle>Reglas</CardTitle></CardHeader>
             <CardContent className="space-y-3">
-              {rules.length === 0 && <p className="text-sm text-muted-foreground">No rules yet.</p>}
+              {rules.length === 0 && <p className="text-sm text-muted-foreground">Aún no hay reglas.</p>}
               {rules.map((r) => (
                 <div key={r.id} className={`rounded-md border p-3 ${r.enabled ? "" : "opacity-60"}`}>
                   <ActionForm action={saveRule} className="flex flex-wrap items-end gap-2">
                     <RuleFields r={r} ints={ints} events={events} />
-                    <SubmitButton size="sm" variant="outline" pendingText="…">Save</SubmitButton>
+                    <SubmitButton size="sm" variant="outline" pendingText="…">Guardar</SubmitButton>
                     <span className="ml-auto text-xs text-muted-foreground">v{r.version}</span>
                   </ActionForm>
                   <ActionForm action={deleteRule} className="mt-2">
                     <input type="hidden" name="id" value={r.id} />
-                    <button className="text-xs text-destructive hover:underline">Delete rule</button>
+                    <button className="text-xs text-destructive hover:underline">Eliminar regla</button>
                   </ActionForm>
                 </div>
               ))}

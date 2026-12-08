@@ -18,7 +18,7 @@ export default async function PipelinesPage({ searchParams }: { searchParams: Pr
   const { data: pipes } = await supabase.from("pipelines").select("id, offer_id, name").eq("organization_id", ctx.org.id).eq("is_default", true);
   const usable = offers.filter((o) => (pipes ?? []).some((p) => p.offer_id === o.id));
   if (usable.length === 0) return (
-    <div><PageHeader title="Pipelines" /><EmptyState title="No pipeline yet" description="Pipelines are created automatically for each active offer you can access." /></div>
+    <div><PageHeader title="Pipelines" /><EmptyState title="Aún no hay pipeline" description="Los pipelines se crean automáticamente para cada oferta activa a la que tienes acceso." /></div>
   );
   const offer = usable.find((o) => o.id === wanted) ?? usable[0];
   const pipe = (pipes ?? []).find((p) => p.offer_id === offer.id)!;
@@ -43,24 +43,24 @@ export default async function PipelinesPage({ searchParams }: { searchParams: Pr
   }
   const initials = (id: string | null) => { const n = members.find((m) => m.id === id)?.name; return n ? n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() : null; };
   const cards: BoardCard[] = (opps ?? []).map((o) => ({
-    id: o.id, contactId: o.contact_id, name: names.get(o.contact_id) ?? "Contact", stageId: o.stage_id,
+    id: o.id, contactId: o.contact_id, name: names.get(o.contact_id) ?? "Contacto", stageId: o.stage_id,
     value: o.value == null ? null : Number(o.value), version: o.version, closer: initials(o.closer_id), setter: initials(o.setter_id),
   }));
 
   return (
     <div className="space-y-4">
       <RealtimeRefresh table="opportunities" orgId={ctx.org.id} />
-      <PageHeader title="Pipeline" description={`${pipe.name} · ${offer.name}. Drag a card to change its stage. Call outcomes move deals automatically.`}>
+      <PageHeader title="Pipeline" description={`${pipe.name} · ${offer.name}. Arrastra una tarjeta para cambiar su etapa. Los resultados de las llamadas mueven las oportunidades automáticamente.`}>
         <form className="flex items-center gap-2 text-sm">
           {usable.length > 1 && (
-            <Select name="offer" defaultValue={offer.id} aria-label="Offer">{usable.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</Select>
+            <Select name="offer" defaultValue={offer.id} aria-label="Oferta">{usable.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</Select>
           )}
-          <label className="flex items-center gap-1 text-muted-foreground"><input type="checkbox" name="closed" value="1" defaultChecked={showClosed} /> all closed</label>
-          <button className="h-9 rounded-md border border-border px-3 hover:bg-muted">Apply</button>
-          {ctx.permissions.has("pipelines.manage") && <Link href={`/pipelines/settings?offer=${offer.id}`} className="h-9 rounded-md border border-border px-3 leading-9 hover:bg-muted">Edit stages</Link>}
+          <label className="flex items-center gap-1 text-muted-foreground"><input type="checkbox" name="closed" value="1" defaultChecked={showClosed} /> todas las cerradas</label>
+          <button className="h-9 rounded-md border border-border px-3 hover:bg-muted">Aplicar</button>
+          {ctx.permissions.has("pipelines.manage") && <Link href={`/pipelines/settings?offer=${offer.id}`} className="h-9 rounded-md border border-border px-3 leading-9 hover:bg-muted">Editar etapas</Link>}
         </form>
       </PageHeader>
-      {cards.length === 0 && <p className="text-sm text-muted-foreground">No deals yet — <Link href="/contacts" className="underline">add a contact</Link>.</p>}
+      {cards.length === 0 && <p className="text-sm text-muted-foreground">Aún no hay oportunidades — <Link href="/contacts" className="underline">agrega un contacto</Link>.</p>}
       <Board stages={stages ?? []} cards={cards} currency={offer.currency} canMove={ctx.permissions.has("contacts.write")} />
     </div>
   );

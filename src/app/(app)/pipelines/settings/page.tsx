@@ -18,7 +18,7 @@ export default async function PipelineSettings({ searchParams }: { searchParams:
     supabase.from("pipelines").select("id, offer_id, name").eq("organization_id", ctx.org.id).eq("is_default", true),
   ]);
   const usable = offers.filter((o) => (pipes ?? []).some((p) => p.offer_id === o.id));
-  if (usable.length === 0) return <div><PageHeader title="Pipeline stages" /><EmptyState title="No pipeline yet" /></div>;
+  if (usable.length === 0) return <div><PageHeader title="Etapas del pipeline" /><EmptyState title="Aún no hay pipeline" /></div>;
   const offer = usable.find((o) => o.id === wanted) ?? usable[0];
   const pipe = (pipes ?? []).find((p) => p.offer_id === offer.id)!;
   const [{ data: stages }, { data: opps }] = await Promise.all([
@@ -30,13 +30,13 @@ export default async function PipelineSettings({ searchParams }: { searchParams:
 
   return (
     <div className="max-w-2xl space-y-6">
-      <PageHeader title="Pipeline stages" description={`${offer.name}. Rename, reorder and add stages. Built-in stages drive call-report automation, so they can be renamed but not deleted.`}>
+      <PageHeader title="Etapas del pipeline" description={`${offer.name}. Renombra, reordena y agrega etapas. Las etapas predeterminadas impulsan la automatización de reportes de llamada, así que puedes renombrarlas pero no eliminarlas.`}>
         <div className="flex items-center gap-2 text-sm">
           {usable.length > 1 && (
-            <form className="flex gap-2"><Select name="offer" defaultValue={offer.id} aria-label="Offer">{usable.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</Select>
-              <button className="h-9 rounded-md border border-border px-3 hover:bg-muted">Go</button></form>
+            <form className="flex gap-2"><Select name="offer" defaultValue={offer.id} aria-label="Oferta">{usable.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</Select>
+              <button className="h-9 rounded-md border border-border px-3 hover:bg-muted">Ir</button></form>
           )}
-          <Link href={`/pipelines?offer=${offer.id}`} className="h-9 rounded-md border border-border px-3 leading-9 hover:bg-muted">Back to board</Link>
+          <Link href={`/pipelines?offer=${offer.id}`} className="h-9 rounded-md border border-border px-3 leading-9 hover:bg-muted">Volver al tablero</Link>
         </div>
       </PageHeader>
       <StageEditor pipelineId={pipe.id} stages={stages ?? []} counts={counts} />

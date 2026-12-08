@@ -33,15 +33,15 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader title={existing ? `Edit report (revision ${existing.revision})` : "Post-call report"}
-        description={`${contact?.full_name ?? "Contact"} · closer ${nameOf(members, a.closer_id)}`}>
-        <Link href="/appointments" className="text-sm text-muted-foreground hover:underline">← Appointments</Link>
+      <PageHeader title={existing ? `Editar reporte (revisión ${existing.revision})` : "Reporte post-llamada"}
+        description={`${contact?.full_name ?? "Contacto"} · Closer ${nameOf(members, a.closer_id)}`}>
+        <Link href="/appointments" className="text-sm text-muted-foreground hover:underline">← Citas</Link>
       </PageHeader>
-      <p className="text-sm text-muted-foreground">Call at <LocalTime iso={a.starts_at} />. Submitting is safe to retry — the same submission is never applied twice.</p>
+      <p className="text-sm text-muted-foreground">Llamada el <LocalTime iso={a.starts_at} />. Puedes reintentar el envío sin problema: el mismo envío nunca se aplica dos veces.</p>
       {started
         ? <ReportForm appointmentId={a.id} objections={objections ?? []} currency={offer?.currency ?? "USD"}
             existing={existing ? ({ ...existing, objection_ids: objIds } as Existing) : null} />
-        : <p className="rounded-md border border-border p-4 text-sm">This call hasn&apos;t started yet. You can report it once it begins.</p>}
+        : <p className="rounded-md border border-border p-4 text-sm">Esta llamada aún no empieza. Podrás reportarla cuando inicie.</p>}
     </div>
   );
 }

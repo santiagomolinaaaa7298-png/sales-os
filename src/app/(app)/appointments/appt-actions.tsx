@@ -11,13 +11,13 @@ export function ApptActions({ id }: { id: string }) {
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>) => start(async () => {
     const r = await fn();
-    if (r.ok) { toast.success(r.message ?? "Saved"); setMode("idle"); setValue(""); } else toast.error(r.error ?? "Error");
+    if (r.ok) { toast.success(r.message ?? "Guardado"); setMode("idle"); setValue(""); } else toast.error(r.error ?? "Error");
   });
 
   if (mode === "idle") return (
     <div className="flex gap-1">
-      <Button size="sm" variant="ghost" onClick={() => setMode("reschedule")}>Reschedule</Button>
-      <Button size="sm" variant="ghost" onClick={() => setMode("cancel")}>Cancel</Button>
+      <Button size="sm" variant="ghost" onClick={() => setMode("reschedule")}>Reagendar</Button>
+      <Button size="sm" variant="ghost" onClick={() => setMode("cancel")}>Cancelar</Button>
     </div>
   );
   return (
@@ -27,10 +27,10 @@ export function ApptActions({ id }: { id: string }) {
       else if (value) run(() => rescheduleAppointment(id, new Date(value).toISOString()));
     }}>
       {mode === "cancel"
-        ? <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Reason (optional)" className="h-8 w-48" aria-label="Cancel reason" />
-        : <Input type="datetime-local" required value={value} onChange={(e) => setValue(e.target.value)} className="h-8 w-52" aria-label="New time" />}
-      <Button size="sm" variant={mode === "cancel" ? "destructive" : "default"} disabled={pending}>{mode === "cancel" ? "Cancel call" : "Move"}</Button>
-      <Button size="sm" variant="ghost" type="button" onClick={() => setMode("idle")}>Back</Button>
+        ? <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="Motivo (opcional)" className="h-8 w-48" aria-label="Motivo de cancelación" />
+        : <Input type="datetime-local" required value={value} onChange={(e) => setValue(e.target.value)} className="h-8 w-52" aria-label="Nuevo horario" />}
+      <Button size="sm" variant={mode === "cancel" ? "destructive" : "default"} disabled={pending}>{mode === "cancel" ? "Cancelar llamada" : "Mover"}</Button>
+      <Button size="sm" variant="ghost" type="button" onClick={() => setMode("idle")}>Volver</Button>
     </form>
   );
 }

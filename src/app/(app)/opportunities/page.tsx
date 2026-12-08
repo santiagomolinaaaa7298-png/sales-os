@@ -29,26 +29,26 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Opportunities" description="Every deal, one row each. Use the Pipeline to move them.">
+      <PageHeader title="Oportunidades" description="Todas las oportunidades, una por fila. Usa el Pipeline para moverlas.">
         <div className="flex gap-1 text-sm">
           {["open", "won", "lost", "all"].map((s) => (
-            <Link key={s} href={`?status=${s}`} className={`rounded-md px-3 py-1.5 capitalize ${status === s ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted"}`}>{s}</Link>
+            <Link key={s} href={`?status=${s}`} className={`rounded-md px-3 py-1.5 capitalize ${status === s ? "bg-muted font-medium" : "text-muted-foreground hover:bg-muted"}`}>{({ open: "Abiertas", won: "Ganadas", lost: "Perdidas", all: "Todas" } as Record<string, string>)[s]}</Link>
           ))}
         </div>
       </PageHeader>
-      {(opps ?? []).length === 0 ? <EmptyState title="No opportunities" /> : (
+      {(opps ?? []).length === 0 ? <EmptyState title="No hay oportunidades" /> : (
         <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-border text-left text-xs text-muted-foreground">
-              <tr><th className="px-5 py-2 font-medium">Contact</th><th className="px-3 py-2 font-medium">Stage</th><th className="px-3 py-2 font-medium">Value</th>
-                <th className="px-3 py-2 font-medium">Offer</th><th className="px-3 py-2 font-medium">Setter</th><th className="px-3 py-2 font-medium">Closer</th><th className="px-3 py-2 font-medium">Updated</th></tr>
+              <tr><th className="px-5 py-2 font-medium">Contacto</th><th className="px-3 py-2 font-medium">Etapa</th><th className="px-3 py-2 font-medium">Valor</th>
+                <th className="px-3 py-2 font-medium">Oferta</th><th className="px-3 py-2 font-medium">Setter</th><th className="px-3 py-2 font-medium">Closer</th><th className="px-3 py-2 font-medium">Actualizada</th></tr>
             </thead>
             <tbody className="divide-y divide-border">
               {(opps ?? []).map((o) => (
                 <tr key={o.id} className="hover:bg-muted/50">
-                  <td className="px-5 py-2.5"><Link href={`/contacts/${o.contact_id}`} className="font-medium hover:underline">{cname.get(o.contact_id) ?? "Contact"}</Link></td>
+                  <td className="px-5 py-2.5"><Link href={`/contacts/${o.contact_id}`} className="font-medium hover:underline">{cname.get(o.contact_id) ?? "Contacto"}</Link></td>
                   <td className="px-3 py-2.5"><Badge>{sname.get(o.stage_id) ?? "—"}</Badge></td>
-                  <td className="px-3 py-2.5 tabular-nums">{o.value != null ? Number(o.value).toLocaleString() : "—"}</td>
+                  <td className="px-3 py-2.5 tabular-nums">{o.value != null ? Number(o.value).toLocaleString("es") : "—"}</td>
                   <td className="px-3 py-2.5 text-muted-foreground">{oname.get(o.offer_id) ?? "—"}</td>
                   <td className="px-3 py-2.5 text-muted-foreground">{nameOf(members, o.setter_id)}</td>
                   <td className="px-3 py-2.5 text-muted-foreground">{nameOf(members, o.closer_id)}</td>

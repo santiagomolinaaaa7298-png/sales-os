@@ -20,7 +20,7 @@ type Plan = { id: string; call_outcome_id: string; contact_id: string; total_amo
 type Deal = { id: string; contact_id: string; closer_id: string; contract_value: string; reported_at: string };
 
 const inp = "h-8 rounded-md border bg-background px-2 text-sm";
-const STATUS: Record<string, string> = { reported_unverified: "Unverified", verified: "Verified", failed: "Failed" };
+const STATUS: Record<string, string> = { reported_unverified: "Sin verificar", verified: "Verificado", failed: "Fallido" };
 
 export default async function Revenue({ searchParams }: { searchParams: Promise<{ period?: string; offer?: string }> }) {
   const ctx = await requirePermission("revenue.read");
@@ -56,25 +56,25 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
   const { data: contacts } = contactIds.length
     ? await supabase.from("contacts").select("id, full_name").in("id", contactIds)
     : { data: [] as { id: string; full_name: string }[] };
-  const who = (id: string) => contacts?.find((c) => c.id === id)?.full_name ?? "Contact";
+  const who = (id: string) => contacts?.find((c) => c.id === id)?.full_name ?? "Contacto";
   const canVerify = ctx.permissions.has("transactions.verify");
   const canRecord = ctx.permissions.has("transactions.record");
   const today = new Date().toISOString().slice(0, 10);
   const m = (v: number | null | string) => money(v === null ? null : Number(v), currency);
 
   const kpis = [
-    { label: "Contracted", value: m(s.contracted), hint: `${s.won ?? 0} won deals (by call date)` },
-    { label: "Cash collected (verified)", value: m(s.cash_verified), hint: "Payments verified by finance" },
-    { label: "Reported, unverified", value: m(s.cash_unverified), hint: "Claimed on call reports — not yet confirmed" },
-    { label: "Refunds + chargebacks", value: m((s.refunds ?? 0) + (s.chargebacks ?? 0)), hint: `${m(s.refunds)} refunds · ${m(s.chargebacks)} chargebacks` },
-    { label: "Net cash", value: m(s.net_cash), hint: "Verified − refunds − chargebacks" },
-    { label: "Collection rate", value: pct(s.collection_rate), hint: "Net cash on this period's won deals ÷ their contract value" },
-    { label: "Overdue installments", value: String(s.overdue_installments ?? 0), hint: m(s.overdue_amount) + " past due (all periods)" },
+    { label: "Contratado", value: m(s.contracted), hint: `${s.won ?? 0} oportunidades ganadas (por fecha de llamada)` },
+    { label: "Cash cobrado (verificado)", value: m(s.cash_verified), hint: "Pagos verificados por finanzas" },
+    { label: "Reportado, sin verificar", value: m(s.cash_unverified), hint: "Declarado en reportes de llamada — aún sin confirmar" },
+    { label: "Reembolsos + contracargos", value: m((s.refunds ?? 0) + (s.chargebacks ?? 0)), hint: `${m(s.refunds)} reembolsos · ${m(s.chargebacks)} contracargos` },
+    { label: "Cash neto", value: m(s.net_cash), hint: "Verificado − reembolsos − contracargos" },
+    { label: "Tasa de cobro", value: pct(s.collection_rate), hint: "Cash neto de las oportunidades ganadas del periodo ÷ su valor contratado" },
+    { label: "Cuotas vencidas", value: String(s.overdue_installments ?? 0), hint: m(s.overdue_amount) + " vencido (todos los periodos)" },
   ];
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Revenue" description="Contracted vs collected. Only payments verified by finance count as cash collected." />
+      <PageHeader title="Ingresos" description="Contratado vs. cobrado. Solo los pagos verificados por finanzas cuentan como cash cobrado." />
       <Filters period={period} offer={offer ?? undefined} offers={offers} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((k) => (
@@ -87,9 +87,9 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Verification queue</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Cola de verificación</CardTitle></CardHeader>
         <CardContent>
-          {(unverified.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No payments waiting for verification.</p> : (
+          {(unverified.data ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No hay pagos esperando verificación.</p> : (
             <div className="divide-y">
               {((unverified.data ?? []) as unknown as Tx[]).map((t) => (
                 <div key={t.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
@@ -102,9 +102,9 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
                     {canVerify && (
                       <ActionForm action={reviewTransaction} className="flex items-center gap-1">
                         <input type="hidden" name="id" value={t.id} />
-                        <input name="note" maxLength={500} placeholder="Note (optional)" className={inp + " w-40"} />
-                        <SubmitButton size="sm" name="status" value="verified" pendingText="…">Verify</SubmitButton>
-                        <SubmitButton size="sm" variant="outline" name="status" value="failed" pendingText="…">Failed</SubmitButton>
+                        <input name="note" maxLength={500} placeholder="Nota (opcional)" className={inp + " w-40"} />
+                        <SubmitButton size="sm" name="status" value="verified" pendingText="…">Verificar</SubmitButton>
+                        <SubmitButton size="sm" variant="outline" name="status" value="failed" pendingText="…">Fallido</SubmitButton>
                       </ActionForm>
                     )}
                   </div>
@@ -117,9 +117,9 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader><CardTitle>Won deals & payment plans</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Oportunidades ganadas y planes de pago</CardTitle></CardHeader>
           <CardContent className="space-y-2">
-            {dealList.length === 0 && <p className="text-sm text-muted-foreground">No won deals yet.</p>}
+            {dealList.length === 0 && <p className="text-sm text-muted-foreground">Aún no hay oportunidades ganadas.</p>}
             {dealList.map((d) => {
               const plan = planList.find((p) => p.call_outcome_id === d.id);
               return (
@@ -128,38 +128,38 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
                     <span><span className="font-medium">{who(d.contact_id)}</span> <span className="text-muted-foreground">· {nameOf(members, d.closer_id)}</span></span>
                     <span className="flex items-center gap-2">
                       <span className="tabular-nums">{m(d.contract_value)}</span>
-                      {plan ? <Badge>{plan.status === "completed" ? "Plan completed" : `Plan · ${plan.frequency}`}</Badge> : <Badge>No plan</Badge>}
+                      {plan ? <Badge>{plan.status === "completed" ? "Plan completado" : `Plan · ${({ weekly: "semanal", biweekly: "quincenal", monthly: "mensual" } as Record<string, string>)[plan.frequency] ?? plan.frequency}`}</Badge> : <Badge>Sin plan</Badge>}
                     </span>
                   </summary>
                   <div className="mt-3 space-y-3">
                     {plan && (
-                      <p className="text-xs text-muted-foreground">Plan for {m(plan.total_amount)} remaining. Pending installments are listed under Upcoming installments.</p>
+                      <p className="text-xs text-muted-foreground">Plan por {m(plan.total_amount)} restante. Las cuotas pendientes aparecen en Próximas cuotas.</p>
                     )}
                     {canRecord && (
                       <ActionForm action={createPaymentPlan} className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="deal" value={d.id} />
-                        <label className="grid gap-1 text-xs text-muted-foreground">Installments
+                        <label className="grid gap-1 text-xs text-muted-foreground">Cuotas
                           <input name="installments" type="number" min={1} max={60} defaultValue={3} required className={inp + " w-20"} /></label>
-                        <label className="grid gap-1 text-xs text-muted-foreground">Every
+                        <label className="grid gap-1 text-xs text-muted-foreground">Cada
                           <select name="frequency" defaultValue="monthly" className={inp}>
-                            <option value="weekly">Week</option><option value="biweekly">2 weeks</option><option value="monthly">Month</option>
+                            <option value="weekly">Semana</option><option value="biweekly">2 semanas</option><option value="monthly">Mes</option>
                           </select></label>
-                        <label className="grid gap-1 text-xs text-muted-foreground">First due
+                        <label className="grid gap-1 text-xs text-muted-foreground">Primer vencimiento
                           <input name="first_due" type="date" defaultValue={today} required className={inp} /></label>
-                        <SubmitButton size="sm" variant="outline" pendingText="Saving…">{plan ? "Replace plan" : "Create plan"}</SubmitButton>
+                        <SubmitButton size="sm" variant="outline" pendingText="Guardando…">{plan ? "Reemplazar plan" : "Crear plan"}</SubmitButton>
                       </ActionForm>
                     )}
                     {canRecord && (
                       <ActionForm action={recordPayment} resetOnSuccess className="flex flex-wrap items-end gap-2">
                         <input type="hidden" name="contact" value={d.contact_id} />
                         <input type="hidden" name="key" value={randomUUID()} />
-                        <label className="grid gap-1 text-xs text-muted-foreground">Amount
+                        <label className="grid gap-1 text-xs text-muted-foreground">Monto
                           <input name="amount" type="number" min="0.01" step="0.01" required className={inp + " w-28"} /></label>
-                        <label className="grid gap-1 text-xs text-muted-foreground">Date
+                        <label className="grid gap-1 text-xs text-muted-foreground">Fecha
                           <input name="occurred_at" type="date" defaultValue={today} max={today} required className={inp} /></label>
-                        <input name="method" maxLength={40} placeholder="Method" className={inp + " w-24"} />
-                        <input name="reference" maxLength={120} placeholder="Reference" className={inp + " w-28"} />
-                        <SubmitButton size="sm" variant="outline" pendingText="Saving…">Record payment</SubmitButton>
+                        <input name="method" maxLength={40} placeholder="Método" className={inp + " w-24"} />
+                        <input name="reference" maxLength={120} placeholder="Referencia" className={inp + " w-28"} />
+                        <SubmitButton size="sm" variant="outline" pendingText="Guardando…">Registrar pago</SubmitButton>
                       </ActionForm>
                     )}
                   </div>
@@ -170,9 +170,9 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Upcoming installments</CardTitle></CardHeader>
+          <CardHeader><CardTitle>Próximas cuotas</CardTitle></CardHeader>
           <CardContent>
-            {inst.length === 0 ? <p className="text-sm text-muted-foreground">No pending installments.</p> : (
+            {inst.length === 0 ? <p className="text-sm text-muted-foreground">No hay cuotas pendientes.</p> : (
               <div className="divide-y">
                 {inst.map((i) => {
                   const plan = planList.find((p) => p.id === i.plan_id)!;
@@ -181,8 +181,8 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
                     <div key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                       <span>
                         <span className="font-medium">{who(plan.contact_id)}</span>
-                        <span className="text-muted-foreground"> · #{i.seq} · due {i.due_date}</span>
-                        {overdue && <span className="ml-2 rounded bg-destructive/15 px-1.5 py-0.5 text-xs text-destructive">Overdue</span>}
+                        <span className="text-muted-foreground"> · #{i.seq} · vence {i.due_date}</span>
+                        {overdue && <span className="ml-2 rounded bg-destructive/15 px-1.5 py-0.5 text-xs text-destructive">Vencida</span>}
                       </span>
                       <span className="flex items-center gap-2">
                         <span className="tabular-nums">{m(i.amount)}</span>
@@ -193,7 +193,7 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
                             <input type="hidden" name="amount" value={i.amount} />
                             <input type="hidden" name="occurred_at" value={today} />
                             <input type="hidden" name="key" value={randomUUID()} />
-                            <SubmitButton size="sm" variant="outline" pendingText="…">Mark paid</SubmitButton>
+                            <SubmitButton size="sm" variant="outline" pendingText="…">Marcar pagada</SubmitButton>
                           </ActionForm>
                         )}
                       </span>
@@ -207,32 +207,32 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Transactions in period</CardTitle></CardHeader>
-        {(recent.data ?? []).length === 0 ? <CardContent><EmptyState title="No reviewed transactions in this period" /></CardContent> : (
+        <CardHeader><CardTitle>Transacciones del periodo</CardTitle></CardHeader>
+        {(recent.data ?? []).length === 0 ? <CardContent><EmptyState title="No hay transacciones revisadas en este periodo" /></CardContent> : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b text-left text-xs text-muted-foreground">
-                <tr><th className="px-4 py-2">Date</th><th className="px-4 py-2">Contact</th><th className="px-4 py-2">Type</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Amount</th><th className="px-4 py-2" /></tr>
+                <tr><th className="px-4 py-2">Fecha</th><th className="px-4 py-2">Contacto</th><th className="px-4 py-2">Tipo</th><th className="px-4 py-2">Estado</th><th className="px-4 py-2 text-right">Monto</th><th className="px-4 py-2" /></tr>
               </thead>
               <tbody className="divide-y">
                 {((recent.data ?? []) as unknown as Tx[]).map((t) => (
                   <tr key={t.id}>
                     <td className="px-4 py-2"><LocalTime iso={t.occurred_at} mode="date" /></td>
                     <td className="px-4 py-2">{who(t.contact_id)}{t.reference && <span className="text-muted-foreground"> · {t.reference}</span>}</td>
-                    <td className="px-4 py-2 capitalize">{t.type}{t.source === "installment" && " · installment"}</td>
+                    <td className="px-4 py-2 capitalize">{({ payment: "pago", refund: "reembolso", chargeback: "contracargo" } as Record<string, string>)[t.type] ?? t.type}{t.source === "installment" && " · cuota"}</td>
                     <td className="px-4 py-2">{STATUS[t.status]}{t.review_note && <span className="text-muted-foreground"> · {t.review_note}</span>}</td>
                     <td className={`px-4 py-2 text-right tabular-nums ${t.type !== "payment" ? "text-destructive" : ""}`}>
                       {t.type !== "payment" && "−"}{money(Number(t.amount), t.currency)}</td>
                     <td className="px-4 py-2">
                       {canRecord && t.type === "payment" && t.status === "verified" && (
-                        <details><summary className="cursor-pointer text-xs text-muted-foreground hover:underline">Refund…</summary>
+                        <details><summary className="cursor-pointer text-xs text-muted-foreground hover:underline">Reembolsar…</summary>
                           <ActionForm action={recordRefund} className="mt-2 flex flex-wrap items-center gap-1">
                             <input type="hidden" name="id" value={t.id} />
                             <input type="hidden" name="key" value={randomUUID()} />
-                            <select name="type" className={inp}><option value="refund">Refund</option><option value="chargeback">Chargeback</option></select>
+                            <select name="type" className={inp}><option value="refund">Reembolso</option><option value="chargeback">Contracargo</option></select>
                             <input name="amount" type="number" min="0.01" step="0.01" max={t.amount} defaultValue={t.amount} required className={inp + " w-24"} />
-                            <input name="note" maxLength={500} placeholder="Reason" className={inp + " w-28"} />
-                            <SubmitButton size="sm" variant="outline" pendingText="…">Save</SubmitButton>
+                            <input name="note" maxLength={500} placeholder="Motivo" className={inp + " w-28"} />
+                            <SubmitButton size="sm" variant="outline" pendingText="…">Guardar</SubmitButton>
                           </ActionForm>
                         </details>
                       )}

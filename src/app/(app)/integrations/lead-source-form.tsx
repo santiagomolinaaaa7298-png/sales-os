@@ -21,20 +21,20 @@ export function LeadSourceForm({ offers }: { offers: { id: string; name: string 
   return (
     <div className="space-y-3">
       <form ref={ref} action={run} className="flex flex-wrap items-end gap-2">
-        <label className="grid gap-1 text-xs text-muted-foreground">From
-          <select name="kind" className={inp}><option value="ghl">GoHighLevel</option><option value="webhook">Other (JSON webhook)</option></select></label>
-        <label className="grid gap-1 text-xs text-muted-foreground">Name
-          <input name="name" required maxLength={80} placeholder="GHL — new leads" className={inp} /></label>
-        <label className="grid gap-1 text-xs text-muted-foreground">Leads go to offer
+        <label className="grid gap-1 text-xs text-muted-foreground">Origen
+          <select name="kind" className={inp}><option value="ghl">GoHighLevel</option><option value="webhook">Otro (webhook JSON)</option></select></label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Nombre
+          <input name="name" required maxLength={80} placeholder="GHL — leads nuevos" className={inp} /></label>
+        <label className="grid gap-1 text-xs text-muted-foreground">Los leads van a la oferta
           <select name="offer" required className={inp}>{offers.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
-        <SubmitButton size="sm" pendingText="Creating…">Create webhook URL</SubmitButton>
+        <SubmitButton size="sm" pendingText="Creando…">Crear URL de webhook</SubmitButton>
       </form>
       {url && (
         <div role="status" className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-          <p className="font-medium">Webhook URL — copy it now, it will not be shown again (it works like a password):</p>
+          <p className="font-medium">URL del webhook: cópiala ahora, no se mostrará de nuevo (funciona como una contraseña):</p>
           <code className="block break-all font-mono text-xs">{url}</code>
           <CopyLink url={url} />
-          <p className="text-xs text-muted-foreground">In GoHighLevel: Automation → Workflows → trigger <b>Contact Created</b> (or Form Submitted) → action <b>Webhook</b> → Method POST, URL above. GHL sends the contact fields automatically.</p>
+          <p className="text-xs text-muted-foreground">En GoHighLevel: Automation → Workflows → trigger <b>Contact Created</b> (o Form Submitted) → acción <b>Webhook</b> → Method POST, la URL de arriba. GHL envía los campos del contacto automáticamente.</p>
         </div>
       )}
     </div>

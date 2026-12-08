@@ -9,13 +9,14 @@ export type BoardAppt = {
 };
 type Closer = { id: string; name: string };
 
+const STATUS_LABELS: Record<string, string> = { scheduled: "agendada", completed: "completada", cancelled: "cancelada", rescheduled: "reagendada" };
 const PALETTE = ["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#ef4444", "#84cc16", "#06b6d4", "#f97316"];
 const HOUR_PX = 52;
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const DAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const mondayOf = (d: Date) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; };
 const addDays = (d: Date, n: number) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const fmtTime = (d: Date) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const fmtTime = (d: Date) => d.toLocaleTimeString("es", { hour: "numeric", minute: "2-digit" });
 
 /** Week grid of booked calls, one colour per closer. Renders in the viewer's local timezone. */
 export function WeekBoard({ week, appts, closers }: { week: string; appts: BoardAppt[]; closers: Closer[] }) {
@@ -38,7 +39,7 @@ export function WeekBoard({ week, appts, closers }: { week: string; appts: Board
   const top = (d: Date) => ((d.getHours() - lo) + d.getMinutes() / 60) * HOUR_PX;
 
   const toggle = (id: string) => setHidden((h) => { const n = new Set(h); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const label = `${start.toLocaleDateString([], { month: "short", day: "numeric" })} – ${addDays(start, 6).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}`;
+  const label = `${start.toLocaleDateString("es", { month: "short", day: "numeric" })} – ${addDays(start, 6).toLocaleDateString("es", { month: "short", day: "numeric", year: "numeric" })}`;
   const count = (id: string) => inWeek.filter((a) => a.closer_id === id && a.status !== "cancelled" && a.status !== "rescheduled").length;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -47,12 +48,12 @@ export function WeekBoard({ week, appts, closers }: { week: string; appts: Board
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-lg font-semibold">{label}</div>
-          <div className="text-xs text-muted-foreground">{visible.length} call{visible.length === 1 ? "" : "s"} · times in {tz}</div>
+          <div className="text-xs text-muted-foreground">{visible.length} llamada{visible.length === 1 ? "" : "s"} · horarios en {tz}</div>
         </div>
         <div className="flex items-center gap-1 text-sm">
-          <Link href={`?week=${ymd(addDays(start, -7))}`} scroll={false} className="rounded-md border border-border px-3 py-1.5 hover:bg-muted">‹ Prev</Link>
-          <Link href="?" scroll={false} className="rounded-md border border-border px-3 py-1.5 hover:bg-muted">This week</Link>
-          <Link href={`?week=${ymd(addDays(start, 7))}`} scroll={false} className="rounded-md border border-border px-3 py-1.5 hover:bg-muted">Next ›</Link>
+          <Link href={`?week=${ymd(addDays(start, -7))}`} scroll={false} className="rounded-md border border-border px-3 py-1.5 hover:bg-muted">‹ Anterior</Link>
+          <Link href="?" scroll={false} className="rounded-md border border-border px-3 py-1.5 hover:bg-muted">Esta semana</Link>
+          <Link href={`?week=${ymd(addDays(start, 7))}`} scroll={false} className="rounded-md border border-border px-3 py-1.5 hover:bg-muted">Siguiente ›</Link>
         </div>
       </div>
 
@@ -84,7 +85,7 @@ export function WeekBoard({ week, appts, closers }: { week: string; appts: Board
           <div className="relative" style={{ height: hours.length * HOUR_PX }}>
             {hours.map((h) => (
               <div key={h} className="absolute right-2 -translate-y-1/2 text-[10px] text-muted-foreground" style={{ top: (h - lo) * HOUR_PX }}>
-                {h > lo && new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: "numeric" })}
+                {h > lo && new Date(2000, 0, 1, h).toLocaleTimeString("es", { hour: "numeric" })}
               </div>
             ))}
           </div>
@@ -121,14 +122,14 @@ export function WeekBoard({ week, appts, closers }: { week: string; appts: Board
                   const closerName = closers.find((x) => x.id === a.closer_id)?.name ?? "Closer";
                   return (
                     <Link key={a.id} href={pending ? `/appointments/${a.id}/report` : `/contacts/${a.contact_id}`}
-                      title={`${a.contact} · ${fmtTime(s)}–${fmtTime(e)}\nCloser: ${closerName}${a.setter ? `\nSetter: ${a.setter}` : ""}\nStatus: ${noShow ? "no-show" : pending ? "pending outcome" : a.status}`}
+                      title={`${a.contact} · ${fmtTime(s)}–${fmtTime(e)}\nCloser: ${closerName}${a.setter ? `\nSetter: ${a.setter}` : ""}\nEstado: ${noShow ? "no-show" : pending ? "resultado pendiente" : STATUS_LABELS[a.status] ?? a.status}`}
                       className={`absolute z-10 overflow-hidden rounded-md border px-1.5 py-1 text-[11px] leading-tight hover:z-30 hover:ring-1 hover:ring-foreground/30 ${dead ? "opacity-45" : ""}`}
                       style={{ top: top(s) + 1, height: h, left: `calc(${(lane / of) * 100}% + 2px)`, width: `calc(${100 / of}% - 4px)`,
                         background: `${c}22`, borderColor: `${c}66`, borderLeft: `3px solid ${c}` }}>
                       <div className="flex items-start justify-between gap-1">
                         <span className={`truncate font-medium ${dead ? "line-through" : ""}`}>{a.contact}</span>
                         {noShow && <span className="shrink-0 rounded bg-red-500/80 px-1 text-[9px] font-semibold text-white">NO-SHOW</span>}
-                        {pending && <span className="shrink-0 rounded bg-amber-500/80 px-1 text-[9px] font-semibold text-white">REPORT</span>}
+                        {pending && <span className="shrink-0 rounded bg-amber-500/80 px-1 text-[9px] font-semibold text-white">REPORTAR</span>}
                       </div>
                       {h > 30 && <div className={`truncate text-muted-foreground ${dead ? "line-through" : ""}`}>{fmtTime(s)} · {closerName}</div>}
                     </Link>

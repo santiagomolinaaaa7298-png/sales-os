@@ -14,7 +14,7 @@ async function load(slug: string): Promise<Info | null> {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const info = await load((await params).slug);
-  return { title: info ? `${info.name} · ${info.organization}` : "Booking", robots: { index: false } };
+  return { title: info ? `${info.name} · ${info.organization}` : "Agendar llamada", robots: { index: false } };
 }
 
 /** Public booking page. Anonymous visitors only ever see start times, never reps or other bookings. */

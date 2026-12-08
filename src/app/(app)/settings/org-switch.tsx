@@ -7,7 +7,7 @@ export function OrgSwitchButton({ id }: { id: string }) {
   return (
     <button disabled={pending} onClick={() => start(() => switchOrganization(id, "/settings"))}
       className="rounded-md border border-border px-2.5 py-1 text-xs hover:bg-muted disabled:opacity-50">
-      {pending ? "Switching…" : "Switch"}
+      {pending ? "Cambiando…" : "Cambiar"}
     </button>
   );
 }

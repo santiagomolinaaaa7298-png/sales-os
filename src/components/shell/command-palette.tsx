@@ -36,27 +36,27 @@ export function CommandPalette({ modules }: { modules: NavModule[] }) {
     <>
       <button onClick={() => setOpen(true)}
         className="flex h-8 w-64 items-center gap-2 rounded-md border border-border px-2.5 text-sm text-muted-foreground hover:bg-muted">
-        <Search className="h-3.5 w-3.5" /> Search or jump to…
+        <Search className="h-3.5 w-3.5" /> Buscar o ir a…
         <kbd className="ml-auto rounded border border-border px-1 text-[10px]">⌘K</kbd>
       </button>
-      <Command.Dialog open={open} onOpenChange={setOpen} label="Command palette"
+      <Command.Dialog open={open} onOpenChange={setOpen} label="Paleta de comandos"
         overlayClassName="fixed inset-0 z-40 bg-black/40"
         contentClassName="fixed left-1/2 top-24 z-50 w-full max-w-lg -translate-x-1/2 overflow-hidden rounded-lg border border-border bg-card shadow-2xl">
-        <Command.Input placeholder="Type a command or module…" className="h-11 w-full border-b border-border bg-transparent px-4 text-sm outline-none" />
+        <Command.Input placeholder="Escribe un comando o módulo…" className="h-11 w-full border-b border-border bg-transparent px-4 text-sm outline-none" />
         <Command.List className="max-h-80 overflow-y-auto p-1">
-          <Command.Empty className="p-4 text-sm text-muted-foreground">No results.</Command.Empty>
-          <Command.Group heading="Navigate" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+          <Command.Empty className="p-4 text-sm text-muted-foreground">Sin resultados.</Command.Empty>
+          <Command.Group heading="Navegar" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
             {modules.map((m) => (
               <Command.Item key={m.slug} value={m.label} onSelect={() => go(`/${m.slug}`)}
                 className="flex cursor-pointer items-center gap-2 rounded px-2 py-2 text-sm text-foreground data-[selected=true]:bg-muted">
                 <ModuleIcon name={m.icon} className="h-4 w-4" /> {m.label}
-                {m.status === "planned" && <span className="ml-auto text-[10px] text-muted-foreground">Phase {m.phase}</span>}
+                {m.status === "planned" && <span className="ml-auto text-[10px] text-muted-foreground">Fase {m.phase}</span>}
               </Command.Item>
             ))}
           </Command.Group>
-          <Command.Group heading="Actions" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+          <Command.Group heading="Acciones" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
             <Command.Item onSelect={() => { setTheme(resolvedTheme === "dark" ? "light" : "dark"); setOpen(false); }}
-              className="cursor-pointer rounded px-2 py-2 text-sm text-foreground data-[selected=true]:bg-muted">Toggle theme</Command.Item>
+              className="cursor-pointer rounded px-2 py-2 text-sm text-foreground data-[selected=true]:bg-muted">Cambiar tema</Command.Item>
           </Command.Group>
         </Command.List>
       </Command.Dialog>

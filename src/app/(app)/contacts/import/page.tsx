@@ -13,17 +13,17 @@ export default async function ImportPage() {
   const offers = await getActiveOffers(ctx.org.id);
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHeader title="Import contacts" description="Upload a CSV. Each row creates a contact and an open deal at “New lead”. Duplicates (same email or phone) are skipped." />
-      {offers.length === 0 ? <EmptyState title="No active offer" description="Create an offer in Settings first." /> : (
+      <PageHeader title="Importar contactos" description="Sube un CSV. Cada fila crea un contacto y una oportunidad abierta en la primera etapa. Los duplicados (mismo email o teléfono) se omiten." />
+      {offers.length === 0 ? <EmptyState title="No hay ofertas activas" description="Primero crea una oferta en Configuración." /> : (
         <Card><CardContent className="pt-5"><ImportForm offers={offers.map((o) => ({ id: o.id, name: o.name }))} /></CardContent></Card>
       )}
       <Card>
-        <CardHeader><CardTitle>Columns</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Columnas</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
-          <p>First row must be the header. Only <code className="text-foreground">full_name</code> is required (also accepted: <code>name</code>, <code>nombre</code>). Unknown columns are ignored.</p>
+          <p>La primera fila debe ser el encabezado. Solo <code className="text-foreground">full_name</code> es obligatorio (también se acepta: <code>name</code>, <code>nombre</code>). Las columnas desconocidas se ignoran.</p>
           <p className="flex flex-wrap gap-1">{IMPORT_COLUMNS.map((c) => <code key={c} className="rounded bg-muted px-1.5 py-0.5 text-foreground">{c}</code>)}</p>
-          <p><code>tags</code> are comma-separated inside the cell. <code>setter_email</code>/<code>closer_email</code> must belong to active team members. Max 2,000 rows / 2 MB per file. Comma or semicolon delimited.</p>
-          <p><Link href="/contacts" className="underline">Back to contacts</Link></p>
+          <p><code>tags</code> van separadas por comas dentro de la celda. <code>setter_email</code>/<code>closer_email</code> deben pertenecer a miembros activos del equipo. Máx. 2.000 filas / 2 MB por archivo. Delimitado por comas o punto y coma.</p>
+          <p><Link href="/contacts" className="underline">Volver a contactos</Link></p>
         </CardContent>
       </Card>
     </div>

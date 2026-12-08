@@ -43,24 +43,24 @@ export default async function TeamPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={`Team Management — ${ctx.org.name}`}
-        description="Members, roles and offer access for this organization only. Each organization has its own team: a person's role here gives no access to your other organizations." />
+      <PageHeader title={`Gestión de equipo — ${ctx.org.name}`}
+        description="Integrantes, roles y acceso a ofertas solo de esta organización. Cada organización tiene su propio equipo: el rol de una persona aquí no le da acceso a tus otras organizaciones." />
       {canManage && (
         <Card>
-          <CardHeader><CardTitle>Add member</CardTitle>
-            <p className="text-xs text-muted-foreground">If the person has no account yet, an invitation is saved and activates when they sign up with this email. They get access to the organizations ticked below and nothing else.</p></CardHeader>
+          <CardHeader><CardTitle>Agregar integrante</CardTitle>
+            <p className="text-xs text-muted-foreground">Si la persona aún no tiene cuenta, se guarda una invitación que se activa cuando se registre con este email. Tendrá acceso solo a las organizaciones marcadas abajo.</p></CardHeader>
           <CardContent>
             <ActionForm action={addMember} resetOnSuccess className="space-y-3">
               <div className="flex flex-wrap gap-2">
-                <Input name="email" type="email" placeholder="rep@company.com" required className="max-w-xs" aria-label="Email" />
-                <Select name="role" defaultValue="closer" aria-label="Role">
+                <Input name="email" type="email" placeholder="rep@empresa.com" required className="max-w-xs" aria-label="Email" />
+                <Select name="role" defaultValue="closer" aria-label="Rol">
                   {grantable.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                 </Select>
-                <SubmitButton pendingText="Adding…">Add</SubmitButton>
+                <SubmitButton pendingText="Agregando…">Agregar</SubmitButton>
               </div>
               {otherOrgs.length > 0 && (
                 <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                  <legend className="mb-1 text-xs text-muted-foreground">Organizations</legend>
+                  <legend className="mb-1 text-xs text-muted-foreground">Organizaciones</legend>
                   <input type="hidden" name="org_picker" value="1" />
                   <label className="flex items-center gap-1.5"><input type="checkbox" name="orgs" value={ctx.org.id} defaultChecked /> {ctx.org.name}</label>
                   {otherOrgs.map((o) => (
@@ -74,14 +74,14 @@ export default async function TeamPage() {
       )}
       {(invites?.length ?? 0) > 0 && (
         <Card>
-          <CardHeader><CardTitle>Pending invitations ({invites!.length})</CardTitle>
-            <p className="text-xs text-muted-foreground">Ask them to sign up at this app with exactly this email. Access starts once the email is confirmed.</p></CardHeader>
+          <CardHeader><CardTitle>Invitaciones pendientes ({invites!.length})</CardTitle>
+            <p className="text-xs text-muted-foreground">Pídeles que se registren en esta app con exactamente este email. El acceso empieza cuando confirmen el email.</p></CardHeader>
           <CardContent className="divide-y divide-border p-0">
             {invites!.map((i) => (
               <div key={i.id} className="flex items-center gap-3 px-5 py-2.5 text-sm">
                 <span>{i.email}</span>
                 <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">{ROLE_LABELS[i.role_key as RoleKey] ?? i.role_key}</span>
-                <span className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString()}</span>
+                <span className="text-xs text-muted-foreground">{new Date(i.created_at).toLocaleDateString("es")}</span>
                 {canManage && <span className="ml-auto"><RevokeInvite id={i.id} /></span>}
               </div>
             ))}
@@ -89,13 +89,13 @@ export default async function TeamPage() {
         </Card>
       )}
       <Card>
-        <CardHeader><CardTitle>Members ({members?.length ?? 0})</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Integrantes ({members?.length ?? 0})</CardTitle></CardHeader>
         <CardContent className="divide-y divide-border p-0">
           {(members ?? []).map((m) => {
             const p = pmap.get(m.user_id);
             const editable = canManage && m.user_id !== ctx.user.id && (myRank >= 100 || (rank.get(m.role_key) ?? 999) < myRank);
             return (
-              <MemberRow key={m.id} id={m.id} userId={m.user_id} name={p?.full_name ?? p?.email ?? "Unknown"} email={p?.email ?? ""}
+              <MemberRow key={m.id} id={m.id} userId={m.user_id} name={p?.full_name ?? p?.email ?? "Desconocido"} email={p?.email ?? ""}
                 role={m.role_key as RoleKey} status={m.status as "active" | "suspended"} editable={editable} grantable={grantable}
                 offers={offers ?? []} granted={(access ?? []).filter((a) => a.user_id === m.user_id).map((a) => a.offer_id)}
                 showAccess={canManage && (rank.get(m.role_key) ?? 0) < 60} />

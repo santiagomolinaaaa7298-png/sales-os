@@ -3,11 +3,11 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export const PERIODS = [
-  { key: "today", label: "Today" },
-  { key: "7d", label: "Last 7 days" },
-  { key: "30d", label: "Last 30 days" },
-  { key: "cycle", label: "This cycle" },
-  { key: "prev_cycle", label: "Previous cycle" },
+  { key: "today", label: "Hoy" },
+  { key: "7d", label: "Últimos 7 días" },
+  { key: "30d", label: "Últimos 30 días" },
+  { key: "cycle", label: "Este ciclo" },
+  { key: "prev_cycle", label: "Ciclo anterior" },
 ] as const;
 export type PeriodKey = (typeof PERIODS)[number]["key"];
 export const GROUPS = ["closer", "setter", "offer", "source", "day"] as const;

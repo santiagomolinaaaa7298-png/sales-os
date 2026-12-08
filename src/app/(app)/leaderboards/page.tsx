@@ -11,16 +11,16 @@ function Board({ title, rows, me, cols }: { title: string; rows: LeaderRow[]; me
   return (
     <Card>
       <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
-      {rows.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">No activity in this period.</p> : (
+      {rows.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">Sin actividad en este periodo.</p> : (
         <table className="w-full text-sm">
           <thead><tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="w-10 px-4 py-2 font-medium">#</th><th className="px-2 py-2 font-medium">Name</th>
+            <th className="w-10 px-4 py-2 font-medium">#</th><th className="px-2 py-2 font-medium">Nombre</th>
             {cols.map((c) => <th key={c.h} className="px-3 py-2 text-right font-medium">{c.h}</th>)}
           </tr></thead>
           <tbody>{rows.map((r, i) => (
             <tr key={r.user_id} className={`border-b last:border-0 ${r.user_id === me ? "bg-primary/5" : ""}`}>
               <td className="px-4 py-2 tabular-nums text-muted-foreground">{i + 1}</td>
-              <td className="px-2 py-2 font-medium">{r.name}{r.user_id === me && <span className="ml-1 text-xs text-muted-foreground">(you)</span>}</td>
+              <td className="px-2 py-2 font-medium">{r.name}{r.user_id === me && <span className="ml-1 text-xs text-muted-foreground">(tú)</span>}</td>
               {cols.map((c) => <td key={c.h} className="px-3 py-2 text-right tabular-nums">{c.v(r)}</td>)}
             </tr>))}
           </tbody>
@@ -43,15 +43,15 @@ export default async function Leaderboards({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-6">
       <RealtimeRefresh table="appointments" orgId={ctx.org.id} />
-      <PageHeader title="Leaderboards" description="Updates live as calls are reported. Ranked by reported cash, then deals won." />
+      <PageHeader title="Rankings" description="Se actualiza en vivo a medida que se reportan llamadas. Ordenado por cash reportado y luego por oportunidades ganadas." />
       <Filters period={period} offer={offer ?? undefined} offers={offers} />
       <div className="grid gap-6 xl:grid-cols-2">
         <Board title="Closers" rows={closers} me={ctx.user.id} cols={[
-          { h: "Cash", v: (r) => money(r.cash_reported, currency) }, { h: "Won", v: (r) => r.won },
+          { h: "Cash", v: (r) => money(r.cash_reported, currency) }, { h: "Ganadas", v: (r) => r.won },
           { h: "Shows", v: (r) => r.shows }, { h: "Close rate", v: (r) => pct(r.close_rate) }]} />
         <Board title="Setters" rows={settersByShows} me={ctx.user.id} cols={[
-          { h: "Booked", v: (r) => r.booked }, { h: "Shows", v: (r) => r.shows },
-          { h: "Show rate", v: (r) => pct(r.show_rate) }, { h: "Won", v: (r) => r.won }]} />
+          { h: "Agendadas", v: (r) => r.booked }, { h: "Shows", v: (r) => r.shows },
+          { h: "Show rate", v: (r) => pct(r.show_rate) }, { h: "Ganadas", v: (r) => r.won }]} />
       </div>
     </div>
   );
